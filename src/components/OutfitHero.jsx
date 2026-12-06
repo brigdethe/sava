@@ -1,0 +1,1120 @@
+// Adapted from SevenDesign’s Scoop template for Framer.
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { outfitHeroProps } from "../data/hero.js";
+import { addToBag } from "./Bag.jsx";
+const srcOf = (img) =>
+  typeof img === "string"
+    ? img
+    : img && typeof img === "object"
+      ? img.src || ""
+      : "";
+const ROWS = ["tops", "bottoms", "shoes"];
+const DEFAULT_FLAVOURS = [
+  { name: "Pistachio", color: "#D5E5BE" },
+  { name: "Strawberry", color: "#F6C9CF" },
+  { name: "Lemon", color: "#F5E7A6" },
+  { name: "Blueberry", color: "#C9D2F2" },
+  { name: "Peach", color: "#F7D2B8" },
+];
+/* ------------------------------------------------------------------ helpers */ const clamp =
+  (v, a, b) => Math.min(b, Math.max(a, v));
+const easeOutBack = (t, s = 0.9) => {
+  const c3 = s + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+};
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const wrapD = (d, n) => {
+  // wrap distance into [-n/2, n/2)
+  let x = ((d % n) + n) % n;
+  if (x >= n / 2) x -= n;
+  return x;
+};
+function hexToRgb(c) {
+  const m = /rgba?\(([^)]+)\)/.exec(c || "");
+  if (m) {
+    const [r, g, b] = m[1].split(",").map((x) => parseFloat(x));
+    return [r, g, b];
+  }
+  let h = (c || "#ffffff").replace("#", "");
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((x) => x + x)
+      .join("");
+  const n = parseInt(h.slice(0, 6), 16);
+  if (isNaN(n)) return [240, 236, 228];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const shade = (c, k) => {
+  const [r, g, b] = hexToRgb(c);
+  const f = (v) => Math.round(clamp(v * (1 - k), 0, 255));
+  return `rgb(${f(r)}, ${f(g)}, ${f(b)})`;
+};
+const fontCss = (f, fallback, weight) => {
+  const fam =
+    typeof f === "string" && f.trim()
+      ? f.trim()
+      : f && typeof f === "object" && f.fontFamily
+        ? f.fontFamily
+        : fallback;
+  const css = { fontFamily: '"' + fam.replace(/"/g, "") + '", ' + fallback };
+  if (weight) css.fontWeight = weight;
+  return css;
+};
+/** Geometry for one row, in px, for a given container size. */ function rowGeometry(
+  row,
+  W,
+  H,
+  p,
+) {
+  const narrow = W < 640;
+  const mobileScale = narrow ? 0.72 : 1;
+  const top = Math.max(
+    H * clamp(p.topInset ?? 0.1, 0, 0.4),
+    narrow ? (p.topSpaceMobile ?? 92) : (p.topSpace ?? 112),
+  );
+  const bottom = p.showBar === false ? H * 0.04 : narrow ? 132 : 112;
+  const U = Math.max(120, H - top - bottom) * clamp(p.lookScale ?? 1, 0.5, 1.3) * mobileScale;
+  const y0 = top + (H - top - bottom - U) / 2;
+  const s = clamp(p.spacing ?? 1, 0.6, 1.8);
+  if (row === "tops") {
+    const h = U * 0.42;
+    const w = Math.min(h * 0.92, W * (narrow ? 0.46 * mobileScale : 0.3));
+    return {
+      cy: y0 + h / 2,
+      w,
+      h,
+      step: w * (narrow ? 1.02 / mobileScale : 1.18) * s,
+      align: "bottom",
+    };
+  }
+  if (row === "bottoms") {
+    const h = U * 0.47;
+    const w = Math.min(h * 0.7, W * (narrow ? 0.36 * mobileScale : 0.26));
+    return {
+      cy: y0 + U * 0.385 + h / 2,
+      w,
+      h,
+      step: w * (narrow ? 1.16 / mobileScale : 1.4) * s,
+      align: "top",
+    };
+  }
+  const h = U * 0.13;
+  const w = Math.min(h * 2.4, W * (narrow ? 0.44 * mobileScale : 0.2));
+  return {
+    cy: y0 + U * 0.855 + h / 2,
+    w,
+    h,
+    step: w * (narrow ? 0.9 / mobileScale : 1.08) * s,
+    align: "center",
+  };
+}
+/** Visual transform for an item at distance d from the centre slot. */ function itemPose(
+  d,
+  g,
+  p,
+  vel,
+) {
+  const a = 0.34 * clamp(p.curve ?? 1, 0, 2.5) + 1e-4;
+  const th = d * a;
+  const R = g.step / a;
+  const vis = Math.abs(th) < 1.45;
+  const x = R * Math.sin(clamp(th, -1.5, 1.5));
+  const z = R * (Math.cos(clamp(th, -1.5, 1.5)) - 1);
+  const persp = R * 2.6 + 400;
+  const sc = persp / (persp - z);
+  const ad = Math.abs(d);
+  const scale = sc * (ad < 1 ? 1 - 0.3 * ad : 0.7 - 0.06 * (ad - 1));
+  const op = vis
+    ? clamp(1.25 - ad * 0.22, 0, 1) * clamp((1.45 - Math.abs(th)) / 0.25, 0, 1)
+    : 0;
+  const blur =
+    clamp(ad, 0, 2.5) * (p.sideBlur ?? 2.4) +
+    clamp(Math.abs(vel) * 0.32, 0, 5.5);
+  const rot = -th * 22;
+  return { x, scale, op, blur, rot, z: Math.round(100 - ad * 10) };
+}
+/* ---------------------------------------------------------------- component */ export default function OutfitHero(
+  overrides,
+) {
+  const props = { ...outfitHeroProps, ...overrides };
+  const {
+    tops = [],
+    bottoms = [],
+    shoes = [],
+    flavours = DEFAULT_FLAVOURS,
+    showFlavourName = true,
+    textColor = "#17140F",
+    accent = "#17140F",
+    accentText = "#FBF8F2",
+    currency = "₵",
+    shuffleLabel = "Shuffle",
+    hint = "Drag any row to restyle",
+    totalLabel = "The look",
+    ctaLabel = "Add outfit",
+    ctaLink = "",
+    showBar = true,
+    showTags = true,
+    showGender = true,
+    womenLabel = "Women",
+    menLabel = "Men",
+    style,
+  } = props;
+  const isStatic = typeof window === "undefined";
+  const [gender, setGender] = useState(
+    props.genderDefault === "men" ? "men" : "women",
+  );
+  const genderRef = useRef(gender);
+  genderRef.current = gender;
+  const fitOk = (x) =>
+    !showGender || !x.fit || x.fit === "any" || x.fit === gender;
+  const lists = useMemo(
+    () => ({
+      tops: (tops || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
+      bottoms: (bottoms || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
+      shoes: (shoes || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
+    }),
+    [tops, bottoms, shoes, gender, showGender],
+  );
+  const flavs = (
+    flavours && flavours.length ? flavours : DEFAULT_FLAVOURS
+  ).filter(Boolean);
+  const wrapRef = useRef(null);
+  const itemRefs = useRef({ tops: [], bottoms: [], shoes: [] });
+  const tagRefs = useRef({ tops: null, bottoms: null, shoes: null });
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const listsRef = useRef(lists);
+  listsRef.current = lists;
+  const [size, setSize] = useState({ w: 1200, h: 800 });
+  const [sel, setSel] = useState({ tops: 0, bottoms: 0, shoes: 0 });
+  const [settled, setSettled] = useState({
+    tops: !props.intro,
+    bottoms: !props.intro,
+    shoes: !props.intro,
+  });
+  const [flav, setFlav] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const flavRef = useRef(0);
+  flavRef.current = flav; // mutable reel state
+  const st = useRef(
+    ROWS.reduce((acc, r) => {
+      acc[r] = {
+        off: 0,
+        vel: 0,
+        drag: false,
+        lastX: 0,
+        lastT: 0,
+        moved: 0,
+        tw: null,
+        spring: null,
+      };
+      return acc;
+    }, {}),
+  );
+  const lastInteract = useRef(0);
+  const api = useRef({ shuffle: () => {}, go: () => {} });
+  /* ---------- measure */ useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      setSize({ w: Math.max(1, r.width), h: Math.max(1, r.height) });
+    });
+    ro.observe(el);
+    const r = el.getBoundingClientRect();
+    setSize({ w: Math.max(1, r.width), h: Math.max(1, r.height) });
+    return () => ro.disconnect();
+  }, []);
+  /* ---------- animation loop */ useEffect(() => {
+    if (isStatic) return;
+    const el = wrapRef.current;
+    if (!el) return;
+    let raf = 0;
+    let disposed = false;
+    let visible = true;
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const S = st.current;
+    const startTween = (r, to, dur, back, delay = 0) => {
+      const s = S[r];
+      s.spring = null;
+      s.tw = { from: s.off, to, t0: performance.now() + delay, dur, back };
+    };
+    const nearest = (r) => Math.round(S[r].off); // keep every look one fit: women's pieces with women's, men's with men's
+    const fitOf = (r, i) => {
+      const L = listsRef.current[r];
+      const n = L.length;
+      if (!n) return "any";
+      const it = L[((i % n) + n) % n];
+      return (it && it.fit) || "any";
+    };
+    const ok = (a, b) => a === "any" || b === "any" || a === b;
+    const idxOf = (r) => {
+      const n = listsRef.current[r].length || 1;
+      return ((Math.round(S[r].off) % n) + n) % n;
+    };
+    const fixOthers = (anchor) => {
+      let g = fitOf(anchor, idxOf(anchor));
+      if (g === "any") {
+        for (const r of ROWS) {
+          if (r === anchor) continue;
+          const v = fitOf(r, idxOf(r));
+          if (v !== "any") {
+            g = v;
+            break;
+          }
+        }
+      }
+      if (g === "any") return;
+      ROWS.forEach((r, k) => {
+        if (r === anchor) return;
+        const n = listsRef.current[r].length;
+        if (!n || ok(fitOf(r, idxOf(r)), g)) return;
+        let bd = 1e9;
+        for (let i = 0; i < n; i++) {
+          if (!ok(fitOf(r, i), g)) continue;
+          const d = Math.round(wrapD(i - S[r].off, n));
+          if (Math.abs(d) < Math.abs(bd)) bd = d;
+        }
+        if (bd === 1e9) return;
+        startTween(
+          r,
+          Math.round(S[r].off) + bd,
+          reduce ? 1 : 750 + Math.abs(bd) * 90,
+          false,
+          160 + k * 110,
+        );
+        setSettled((x) => ({ ...x, [r]: false }));
+      });
+    };
+    api.current.go = (r, d) => {
+      if (!listsRef.current[r].length) return;
+      lastInteract.current = performance.now();
+      S[r].user = true;
+      startTween(r, nearest(r) + d, reduce ? 1 : 650 + Math.abs(d) * 90, false);
+      setSettled((x) => ({ ...x, [r]: false }));
+    };
+    api.current.shuffle = (fromIntro = false, now = false) => {
+      const dirs = { tops: 1, bottoms: -1, shoes: 1 }; // pick one fit for the whole look, then a matching piece on every row
+      const fits = Array.from(
+        new Set(
+          ROWS.flatMap((r) =>
+            listsRef.current[r].map((x) => (x && x.fit) || "any"),
+          ),
+        ),
+      ).filter((x) => x !== "any");
+      const g =
+        propsRef.current.showGender !== false
+          ? genderRef.current
+          : fits.length
+            ? fits[Math.floor(Math.random() * fits.length)]
+            : "any";
+      ROWS.forEach((r, i) => {
+        const n = listsRef.current[r].length;
+        if (!n) return;
+        const cur = idxOf(r);
+        const cands = [];
+        for (let k = 0; k < n; k++)
+          if (ok(fitOf(r, k), g) && (k !== cur || n === 1)) cands.push(k);
+        const t = cands.length
+          ? cands[Math.floor(Math.random() * cands.length)]
+          : cur;
+        const dir = dirs[r];
+        const dist =
+          dir > 0 ? (((t - cur) % n) + n) % n : (((cur - t) % n) + n) % n;
+        const turns = fromIntro ? 0 : Math.max(1, Math.ceil(6 / n)) * n;
+        const to = nearest(r) + dir * (turns + dist);
+        if (fromIntro) S[r].off = to - dirs[r] * (Math.max(8, n) + 3);
+        startTween(
+          r,
+          to,
+          reduce ? 1 : 1500 + i * 260,
+          true,
+          reduce
+            ? 0
+            : i * 140 +
+                (fromIntro && !now
+                  ? Math.max(0, propsRef.current.introDelay ?? 0) * 1e3
+                  : 0),
+        );
+      });
+      if (!fromIntro) {
+        lastInteract.current = performance.now();
+        setFlav((f) => (f + 1) % Math.max(1, flavs.length));
+      }
+      setSpinning(true);
+      setSettled({ tops: false, bottoms: false, shoes: false });
+    };
+    let last = performance.now();
+    let prevSel = { tops: -1, bottoms: -1, shoes: -1 };
+    let prevSettled = { tops: false, bottoms: false, shoes: false };
+    const frame = (now) => {
+      raf = 0;
+      if (disposed) return;
+      const dt = Math.min(0.05, (now - last) / 1e3);
+      last = now;
+      const p = propsRef.current;
+      const L = listsRef.current;
+      const rect = el.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const cx = W / 2;
+      let anyMoving = false;
+      const nextSel = { ...prevSel };
+      const nextSettled = { ...prevSettled };
+      for (const r of ROWS) {
+        const s = S[r];
+        const n = L[r].length;
+        if (!n) continue;
+        const prevOff = s.off;
+        if (s.tw) {
+          const t = (now - s.tw.t0) / s.tw.dur;
+          if (t >= 0) {
+            const k = clamp(t, 0, 1);
+            const e = s.tw.back ? easeOutBack(k, 0.7) : easeOutCubic(k);
+            s.off = s.tw.from + (s.tw.to - s.tw.from) * e;
+            if (t >= 1) {
+              s.off = s.tw.to;
+              s.tw = null;
+            }
+          }
+        } else if (s.spring !== null && !s.drag) {
+          const k = 90;
+          const c = 17;
+          const a = -k * (s.off - s.spring) - c * s.vel;
+          s.vel += a * dt;
+          s.off += s.vel * dt;
+          if (Math.abs(s.off - s.spring) < 0.001 && Math.abs(s.vel) < 0.01) {
+            s.off = s.spring;
+            s.vel = 0;
+            s.spring = null;
+          }
+        }
+        const v = s.drag ? s.vel : (s.off - prevOff) / Math.max(dt, 0.001);
+        if (!s.drag && !s.tw && s.spring === null) s.vel = 0;
+        const moving = s.drag || !!s.tw || s.spring !== null;
+        anyMoving = anyMoving || moving;
+        const cur = ((Math.round(s.off) % n) + n) % n;
+        nextSel[r] = cur;
+        nextSettled[r] = !moving;
+        const g = rowGeometry(r, W, H, p);
+        const refs = itemRefs.current[r];
+        for (let i = 0; i < n; i++) {
+          const node = refs[i];
+          if (!node) continue;
+          const d = wrapD(i - s.off, n);
+          const pose = itemPose(d, g, p, v);
+          if (pose.op <= 0.001) {
+            if (node.style.visibility !== "hidden")
+              node.style.visibility = "hidden";
+            continue;
+          }
+          node.style.visibility = "visible";
+          node.style.width = g.w + "px";
+          node.style.height = g.h + "px";
+          node.style.transform = `translate3d(${(cx + pose.x - g.w / 2).toFixed(2)}px, ${(g.cy - g.h / 2).toFixed(2)}px, 0) perspective(900px) rotateY(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+          node.style.opacity = pose.op.toFixed(3);
+          const b = Math.round(pose.blur * 2) / 2;
+          const f = b > 0.25 ? `blur(${b}px)` : "none";
+          if (node.style.filter !== f) node.style.filter = f;
+          node.style.zIndex = String(
+            r === "tops" ? pose.z + 200 : r === "shoes" ? pose.z + 100 : pose.z,
+          );
+        }
+        const tag = tagRefs.current[r];
+        if (tag) {
+          const narrow = W < 640;
+          const tw = tag.offsetWidth || 160;
+          const tx = Math.min(
+            narrow ? cx + g.w * 0.38 + 4 : cx + g.w * 0.52 + 14,
+            W - tw - 12,
+          );
+          const ty =
+            r === "tops"
+              ? g.cy - g.h * 0.12
+              : r === "bottoms"
+                ? g.cy - g.h * 0.12
+                : g.cy - 6;
+          if (narrow) {
+            tag.style.left = "0px";
+            tag.style.right = "auto";
+            tag.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          } else {
+            tag.style.left = "0px";
+            tag.style.right = "auto";
+            tag.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          }
+        }
+      }
+      for (const r of ROWS) {
+        if (nextSettled[r] && !prevSettled[r] && S[r].user) {
+          S[r].user = false;
+          fixOthers(r);
+        }
+      }
+      let changed = false;
+      for (const r of ROWS)
+        if (nextSel[r] !== prevSel[r] || nextSettled[r] !== prevSettled[r])
+          changed = true;
+      if (changed) {
+        const allSettled = ROWS.every((r) => nextSettled[r] || !L[r].length);
+        prevSel = nextSel;
+        prevSettled = nextSettled;
+        setSel(nextSel);
+        setSettled(nextSettled);
+        if (allSettled) setSpinning(false);
+      } // idle auto shuffle
+      const auto = p.autoShuffle ?? 0;
+      if (
+        auto > 0 &&
+        !anyMoving &&
+        visible &&
+        !document.hidden &&
+        !reduce &&
+        now - lastInteract.current > auto * 1e3
+      ) {
+        lastInteract.current = now;
+        api.current.shuffle(false);
+      }
+      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    }; // drag
+    const onDown = (e) => {
+      const target = e.target.closest("[data-row]");
+      if (!target) return;
+      const r = target.dataset.row;
+      const s = S[r];
+      if (!listsRef.current[r].length) return;
+      s.drag = true;
+      s.tw = null;
+      s.spring = null;
+      s.lastX = e.clientX;
+      s.lastT = performance.now();
+      s.vel = 0;
+      s.moved = 0;
+      s.pid = e.pointerId;
+      s.downTarget = e.target;
+      lastInteract.current = performance.now();
+      setSettled((x) => ({ ...x, [r]: false }));
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const onMove = (e) => {
+      for (const r of ROWS) {
+        const s = S[r];
+        if (!s.drag || s.pid !== e.pointerId) continue;
+        const g = rowGeometry(
+          r,
+          el.clientWidth,
+          el.clientHeight,
+          propsRef.current,
+        );
+        const dx = e.clientX - s.lastX;
+        const t = performance.now();
+        const dtt = Math.max(1, t - s.lastT) / 1e3;
+        s.lastX = e.clientX;
+        s.lastT = t;
+        s.moved += Math.abs(dx);
+        const dOff = -dx / g.step;
+        s.off += dOff;
+        s.vel = s.vel * 0.6 + (dOff / dtt) * 0.4;
+        if (s.moved > 6) e.preventDefault();
+      }
+    };
+    const onUp = (e) => {
+      for (const r of ROWS) {
+        const s = S[r];
+        if (!s.drag || s.pid !== e.pointerId) continue;
+        s.drag = false;
+        s.user = true;
+        lastInteract.current = performance.now();
+        if (s.moved < 6) {
+          // treat as click: go to the clicked piece
+          const it = s.downTarget?.closest?.("[data-idx]");
+          const n = listsRef.current[r].length;
+          if (it && n) {
+            const idx = parseInt(it.dataset.idx || "0", 10);
+            const d = Math.round(wrapD(idx - s.off, n));
+            if (d !== 0) {
+              api.current.go(r, d);
+              continue;
+            }
+          }
+        }
+        const proj = s.off + clamp(s.vel, -30, 30) * 0.22;
+        s.spring = Math.round(proj);
+      }
+    };
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    const io = new IntersectionObserver((ents) => {
+      visible = ents[0]?.isIntersecting ?? true;
+      if (visible && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    io.observe(el);
+    const onVis = () => {
+      if (!document.hidden && visible && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    lastInteract.current =
+      performance.now() + Math.max(0, propsRef.current.introDelay ?? 0) * 1e3;
+    if (propsRef.current.intro !== false && !reduce) api.current.shuffle(true);
+    raf = requestAnimationFrame(frame);
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    api.current.kick = kick;
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [isStatic]);
+  const addLook = (e) => {
+    if ((props.ctaAction || "bag") !== "bag" || isStatic) return;
+    e.preventDefault();
+    addToBag(
+      ROWS.flatMap((r) => {
+        const item = lists[r][sel[r]];
+        return item
+          ? [
+              {
+                name: item.name || "",
+                price: typeof item.price === "number" ? item.price : 0,
+                image: srcOf(item.image),
+                size: "",
+              },
+            ]
+          : [];
+      }),
+      true,
+      e.currentTarget,
+    );
+  }; // switching Women / Men spins every row in again with the new pieces
+  const firstGender = useRef(true);
+  useEffect(() => {
+    if (firstGender.current) {
+      firstGender.current = false;
+      return;
+    }
+    if (isStatic) return;
+    lastInteract.current = performance.now();
+    api.current.shuffle(true, true);
+    api.current.kick?.();
+  }, [gender]);
+  const onShuffle = () => {
+    api.current.shuffle(false);
+    api.current.kick?.();
+  };
+  /* ---------- derived */ const fl =
+    flavs[flav % flavs.length] || DEFAULT_FLAVOURS[0];
+  const bg = "#FFFFFF";
+  const total = ROWS.reduce((sum, r) => {
+    const it = lists[r][sel[r]];
+    return sum + (it && typeof it.price === "number" ? it.price : 0);
+  }, 0);
+  const fmt = (v) => {
+    try {
+      return (
+        currency +
+        new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(v)
+      );
+    } catch {
+      return currency + v;
+    }
+  };
+  const uiFont = fontCss(props.uiFont, "Inter, sans-serif");
+  const flFont = fontCss(
+    props.flavourFont,
+    "Inter, sans-serif",
+    props.flavourWeight ?? 600,
+  );
+  const narrow = size.w < 640;
+  const allSettled = ROWS.every((r) => settled[r] || !lists[r].length);
+  const base = {
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    overflow: "hidden",
+    background: bg,
+    transition: "background-color 1.4s cubic-bezier(0.22, 1, 0.36, 1)",
+    color: textColor,
+    userSelect: "none",
+    WebkitUserSelect: "none",
+    touchAction: "pan-y",
+    ...uiFont,
+    ...style,
+  };
+  /* ---------- static (canvas) placement */ const staticPose = (r, i) => {
+    const n = lists[r].length;
+    const g = rowGeometry(r, size.w, size.h, props);
+    const d = wrapD(i, n);
+    const pose = itemPose(d, g, props, 0);
+    return {
+      visibility: pose.op > 0.001 ? "visible" : "hidden",
+      width: g.w,
+      height: g.h,
+      transform: `translate3d(${size.w / 2 + pose.x - g.w / 2}px, ${g.cy - g.h / 2}px, 0) perspective(900px) rotateY(${pose.rot}deg) scale(${pose.scale})`,
+      opacity: pose.op,
+      filter: pose.blur > 0.25 ? `blur(${pose.blur}px)` : "none",
+      zIndex:
+        r === "tops" ? pose.z + 200 : r === "shoes" ? pose.z + 100 : pose.z,
+    };
+  };
+  const empty =
+    !lists.tops.length && !lists.bottoms.length && !lists.shoes.length;
+  return /*#__PURE__*/ _jsxs("div", {
+    ref: wrapRef,
+    style: base,
+    children: [
+      /*#__PURE__*/ _jsx("div", {
+        "aria-hidden": true,
+        style: {
+          position: "absolute",
+          left: "50%",
+          top: "52%",
+          width: narrow ? "120%" : "70%",
+          aspectRatio: "1 / 1",
+          transform: "translate(-50%, -50%)",
+          borderRadius: "50%",
+          background: `radial-gradient(closest-side, rgba(255,255,255,0.75), rgba(255,255,255,0) 72%)`,
+          pointerEvents: "none",
+        },
+      }),
+      showFlavourName &&
+        flavs.map((f, i) =>
+          /*#__PURE__*/ _jsx(
+            "div",
+            {
+              "aria-hidden": true,
+              style: {
+                ...flFont,
+                position: "absolute",
+                left: "50%",
+                width: "max-content",
+                top: narrow ? "40%" : "46%",
+                transform: `translate(-50%, -50%) scale(${i === flav % flavs.length ? 1 : 1.06})`,
+                textAlign: "center",
+                whiteSpace: "nowrap",
+                fontSize: narrow ? "27vw" : "min(19vw, 30vh)",
+                lineHeight: 1,
+                letterSpacing: "-0.05em",
+                color: "#000000",
+                opacity: i === flav % flavs.length ? 0.18 : 0,
+                filter: i === flav % flavs.length ? "blur(14px)" : "blur(24px)",
+                textShadow: "0 0 24px rgba(0, 0, 0, 0.2)",
+                transition:
+                  "opacity 1.1s ease, filter 1.1s ease, transform 1.4s cubic-bezier(0.22,1,0.36,1)",
+                pointerEvents: "none",
+              },
+              children: "SavaKlodin",
+            },
+            i,
+          ),
+        ),
+      ROWS.map((r) => {
+        const g = rowGeometry(r, size.w, size.h, props);
+        return /*#__PURE__*/ _jsx(
+          "div",
+          {
+            "data-row": r,
+            style: {
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: g.cy - g.h / 2,
+              height: g.h,
+              cursor: "grab",
+              zIndex: r === "tops" ? 3 : r === "shoes" ? 2 : 1,
+            },
+          },
+          r,
+        );
+      }),
+      /*#__PURE__*/ _jsx("div", {
+        style: { position: "absolute", inset: 0, pointerEvents: "none" },
+        children: ROWS.map((r) =>
+          lists[r].map((it, i) =>
+            /*#__PURE__*/ _jsx(
+              "div",
+              {
+                "data-row": r,
+                "data-idx": i,
+                ref: (n) => {
+                  itemRefs.current[r][i] = n;
+                },
+                style: {
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  transformOrigin: "50% 50%",
+                  willChange: "transform, opacity, filter",
+                  pointerEvents: "auto",
+                  cursor: "grab",
+                  visibility: "hidden",
+                  ...(isStatic ? staticPose(r, i) : {}),
+                },
+                children: /*#__PURE__*/ _jsx("img", {
+                  src: srcOf(it.image),
+                  srcSet:
+                    typeof it.image === "object" && it.image
+                      ? it.image.srcSet
+                      : undefined,
+                  sizes: "40vw",
+                  alt: it.name || "",
+                  draggable: false,
+                  decoding: "async",
+                  style: {
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    objectPosition:
+                      r === "tops"
+                        ? "50% 100%"
+                        : r === "bottoms"
+                          ? "50% 0%"
+                          : "50% 50%",
+                    display: "block",
+                    pointerEvents: "none",
+                    filter: "drop-shadow(0 18px 22px rgba(40, 30, 20, 0.16))",
+                  },
+                }),
+              },
+              r + i,
+            ),
+          ),
+        ),
+      }),
+      showTags &&
+        ROWS.map((r) => {
+          const it = lists[r][sel[r]];
+          const on = !!it && settled[r] && !isStatic ? true : isStatic && !!it;
+          return /*#__PURE__*/ _jsx(
+            "div",
+            {
+              ref: (n) => {
+                tagRefs.current[r] = n;
+              },
+              style: {
+                position: "absolute",
+                left: 0,
+                right: "auto",
+                top: 0,
+                zIndex: 400,
+                pointerEvents: "none",
+                transform: isStatic
+                  ? (() => {
+                      const g = rowGeometry(r, size.w, size.h, props);
+                      const tx = Math.min(size.w / 2 + g.w * (narrow ? 0.38 : 0.52) + (narrow ? 4 : 14), size.w - 108);
+                      const ty = r === "shoes" ? g.cy - 6 : g.cy - g.h * 0.12;
+                      return `translate3d(${tx}px, ${ty}px, 0)`;
+                    })()
+                  : undefined,
+              },
+              children: /*#__PURE__*/ _jsxs("div", {
+                style: {
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  pointerEvents: on ? "auto" : "none",
+                  fontSize: narrow ? 12 : 14,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  opacity: on ? 1 : 0,
+                  transform: on ? "translateY(0px)" : "translateY(8px)",
+                  filter: on ? "blur(0px)" : "blur(6px)",
+                  transition: on
+                    ? "opacity 0.7s ease 0.15s, transform 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s, filter 0.7s ease 0.15s"
+                    : "opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease",
+                },
+                children: [
+                  typeof it?.price === "number" && _jsx("span", { className: "product-price", children: fmt(it.price) }),
+                  _jsx("button", {
+                    type: "button", className: "product-add",
+                    "aria-label": `Add ${it?.name || "item"} to cart`, disabled: !on,
+                    onClick: (e) => {
+                      if (!it || isStatic) return;
+                      addToBag([{ name: it.name || "", price: typeof it.price === "number" ? it.price : 0, image: srcOf(it.image), size: "" }], true, e.currentTarget);
+                    },
+                    children: _jsxs("svg", {
+                      width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
+                      children: [
+                        _jsx("path", { d: "M2 3h3l2.4 11.4A2 2 0 0 0 9.4 16H18a2 2 0 0 0 2-1.6L21.5 7H6" }),
+                        _jsx("circle", { cx: 10, cy: 20, r: 1 }), _jsx("circle", { cx: 18, cy: 20, r: 1 }),
+                      ],
+                    }),
+                  }),
+                ],
+              }),
+            },
+            "tag-" + r,
+          );
+        }),
+      showBar &&
+        /*#__PURE__*/ _jsxs("div", {
+          style: {
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            zIndex: 500,
+            flexWrap: narrow ? "wrap" : "nowrap",
+          },
+          children: [
+            /*#__PURE__*/ _jsxs("div", {
+              style: {
+                position: "absolute",
+                left: narrow ? 16 : 32,
+                right: narrow ? 16 : "auto",
+                bottom: narrow ? "calc(18px + env(safe-area-inset-bottom, 0px))" : 28,
+                pointerEvents: "auto",
+                display: "flex", alignItems: "center", gap: 14,
+                justifyContent: narrow ? "space-between" : "flex-start",
+              },
+              children: [
+                /*#__PURE__*/ _jsxs("button", {
+                  type: "button",
+                  onClick: onShuffle,
+                  "aria-label": shuffleLabel,
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    height: narrow ? 46 : 52,
+                    padding: narrow ? "0 18px 0 6px" : "0 22px 0 6px",
+                    borderRadius: 999,
+                    border: "none",
+                    background: accent,
+                    color: accentText,
+                    cursor: "pointer",
+                    font: "inherit",
+                    fontSize: narrow ? 14 : 15,
+                    fontWeight: 600,
+                    boxShadow: "0 10px 30px rgba(20,16,10,0.18)",
+                  },
+                  children: [
+                    /*#__PURE__*/ _jsx("span", {
+                      style: {
+                        width: narrow ? 34 : 40,
+                        height: narrow ? 34 : 40,
+                        borderRadius: 999,
+                        background: bg,
+                        color: accent,
+                        display: "grid",
+                        placeItems: "center",
+                        transition:
+                          "background-color 1.4s ease, transform 0.9s cubic-bezier(0.22,1,0.36,1)",
+                        transform: spinning ? "rotate(180deg)" : "rotate(0deg)",
+                      },
+                      children: /*#__PURE__*/ _jsxs("svg", {
+                        width: "20",
+                        height: "20",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        "aria-hidden": true,
+                        children: [
+                          /*#__PURE__*/ _jsx("rect", {
+                            x: "3.5",
+                            y: "3.5",
+                            width: "17",
+                            height: "17",
+                            rx: "4.5",
+                            stroke: "currentColor",
+                            strokeWidth: "1.8",
+                          }),
+                          /*#__PURE__*/ _jsx("circle", {
+                            cx: "8.5",
+                            cy: "8.5",
+                            r: "1.5",
+                            fill: "currentColor",
+                          }),
+                          /*#__PURE__*/ _jsx("circle", {
+                            cx: "15.5",
+                            cy: "8.5",
+                            r: "1.5",
+                            fill: "currentColor",
+                          }),
+                          /*#__PURE__*/ _jsx("circle", {
+                            cx: "12",
+                            cy: "12",
+                            r: "1.5",
+                            fill: "currentColor",
+                          }),
+                          /*#__PURE__*/ _jsx("circle", {
+                            cx: "8.5",
+                            cy: "15.5",
+                            r: "1.5",
+                            fill: "currentColor",
+                          }),
+                          /*#__PURE__*/ _jsx("circle", {
+                            cx: "15.5",
+                            cy: "15.5",
+                            r: "1.5",
+                            fill: "currentColor",
+                          }),
+                        ],
+                      }),
+                    }),
+                    shuffleLabel,
+                  ],
+                }),
+                showGender &&
+                  /*#__PURE__*/ _jsxs("div", {
+                    role: "radiogroup",
+                    "aria-label": "Show looks for",
+                    style: {
+                      position: "relative",
+                      display: "flex",
+                      alignItems: "center",
+                      height: narrow ? 46 : 52,
+                      padding: 5,
+                      borderRadius: 999,
+                      background: "rgba(255,255,255,0.62)",
+                      backdropFilter: "blur(14px)",
+                      WebkitBackdropFilter: "blur(14px)",
+                      boxShadow:
+                        "0 1px 2px rgba(0,0,0,0.06), 0 8px 24px rgba(40,30,20,0.08)",
+                    },
+                    children: [
+                      /*#__PURE__*/ _jsx("span", {
+                        "aria-hidden": true,
+                        style: {
+                          position: "absolute",
+                          top: 5,
+                          bottom: 5,
+                          left: 5,
+                          width: "calc(50% - 5px)",
+                          borderRadius: 999,
+                          background: accent,
+                          transform:
+                            gender === "men"
+                              ? "translateX(100%)"
+                              : "translateX(0%)",
+                          transition:
+                            "transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+                        },
+                      }),
+                      [
+                        ["women", womenLabel],
+                        ["men", menLabel],
+                      ].map(([k, label]) =>
+                        /*#__PURE__*/ _jsx(
+                          "button",
+                          {
+                            type: "button",
+                            role: "radio",
+                            "aria-checked": gender === k,
+                            onClick: () => setGender(k),
+                            style: {
+                              position: "relative",
+                              zIndex: 1,
+                              flex: "1 1 0",
+                              minWidth: narrow ? 66 : 78,
+                              height: "100%",
+                              padding: "0 14px",
+                              border: "none",
+                              borderRadius: 999,
+                              background: "transparent",
+                              color: gender === k ? accentText : textColor,
+                              font: "inherit",
+                              fontSize: narrow ? 14 : 15,
+                              fontWeight: 600,
+                              cursor: "pointer",
+                              transition: "color 0.5s ease",
+                            },
+                            children: label,
+                          },
+                          k,
+                        ),
+                      ),
+                    ],
+                  }),
+                !narrow &&
+                  hint &&
+                  !showGender &&
+                  /*#__PURE__*/ _jsx("span", {
+                    style: { fontSize: 14, opacity: 0.6 },
+                    children: hint,
+                  }),
+              ],
+            }),
+            /*#__PURE__*/ _jsxs("div", {
+              style: {
+                position: "absolute",
+                left: "50%",
+                top: Math.min(
+                  rowGeometry("shoes", size.w, size.h, props).cy + rowGeometry("shoes", size.w, size.h, props).h / 2 + 18,
+                  size.h - (narrow ? 156 : 112),
+                ),
+                transform: "translateX(-50%)",
+                pointerEvents: "auto",
+                whiteSpace: "nowrap",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 8,
+              },
+              children: [
+                /*#__PURE__*/ _jsxs("div", {
+                  style: {
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    lineHeight: 1.15,
+                  },
+                  children: [
+                    /*#__PURE__*/ _jsx("span", {
+                      style: { fontSize: narrow ? 12 : 13, opacity: 0.6 },
+                      children: totalLabel,
+                    }),
+                    /*#__PURE__*/ _jsx("span", {
+                      style: {
+                        fontSize: narrow ? 18 : 22,
+                        fontWeight: 600,
+                        fontVariantNumeric: "tabular-nums",
+                        opacity: allSettled || isStatic ? 1 : 0.35,
+                        transition: "opacity 0.4s ease",
+                      },
+                      children: fmt(total),
+                    }),
+                  ],
+                }),
+                _jsx("button", { type: "button", className: "outfit-add", onClick: addLook, "aria-label": ctaLabel, children: ctaLabel }),
+              ],
+            }),
+          ],
+        }),
+      empty &&
+        /*#__PURE__*/ _jsx("div", {
+          style: {
+            position: "absolute",
+            inset: 0,
+            display: "grid",
+            placeItems: "center",
+            fontSize: 14,
+            opacity: 0.6,
+            textAlign: "center",
+            padding: 24,
+          },
+          children: "Add cut-out images to Tops, Bottoms and Shoes.",
+        }),
+    ],
+  });
+}

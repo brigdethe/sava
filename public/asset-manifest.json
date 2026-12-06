@@ -1,0 +1,742 @@
+{
+  "assets": [
+    {
+      "path": "/assets/YiUnZTXr74PD1drE1Th6MZvyUj4.png",
+      "source": "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png?scale-down-to=1024&width=1024&height=1280",
+        "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png?width=1024&height=1280"
+      ],
+      "usedBy": "empty bag artwork",
+      "bytes": 372370,
+      "sha256": "23390b3525f439da874726c4a6432e80ef71ab5926454527f10212bcb51e5ace",
+      "width": 1024,
+      "height": 1280
+    },
+    {
+      "path": "/assets/2VJOMoNLWWlUggP7VPgiq0CUwjE.png",
+      "source": "https://framerusercontent.com/images/2VJOMoNLWWlUggP7VPgiq0CUwjE.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/2VJOMoNLWWlUggP7VPgiq0CUwjE.png?width=1500&height=447"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 174333,
+      "sha256": "36e7c2b0d426fd63e3828ad7057f15e98e81349d8986287e353a251cb2e02381",
+      "width": 1500,
+      "height": 447
+    },
+    {
+      "path": "/assets/56XcHUgSPjQk6eeOtuZBpFUOLo.png",
+      "source": "https://framerusercontent.com/images/56XcHUgSPjQk6eeOtuZBpFUOLo.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/56XcHUgSPjQk6eeOtuZBpFUOLo.png?width=1089&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 292974,
+      "sha256": "9c9d0fc59e66560728cfcc6ba8a15b1030e300e11f6185b871ac37883656cd3f",
+      "width": 1089,
+      "height": 1500
+    },
+    {
+      "path": "/assets/7kwybQd0cAlO1ABqHDTAEJwIun8.png",
+      "source": "https://framerusercontent.com/images/7kwybQd0cAlO1ABqHDTAEJwIun8.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/7kwybQd0cAlO1ABqHDTAEJwIun8.png?width=449&height=1167"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 158478,
+      "sha256": "cc216d008735976ae8471385aaed408c4ded8a5132c923da216ff28566e40583",
+      "width": 449,
+      "height": 1167
+    },
+    {
+      "path": "/assets/8un1Y4ez4ATG339nhnANRq2F0MI.png",
+      "source": "https://framerusercontent.com/images/8un1Y4ez4ATG339nhnANRq2F0MI.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/8un1Y4ez4ATG339nhnANRq2F0MI.png?width=1500&height=671"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 236912,
+      "sha256": "5ead2a4eb22b06b02a99dab2d6e1cf32c3da10fd1dc14d9acae4f1a28621511f",
+      "width": 1500,
+      "height": 671
+    },
+    {
+      "path": "/assets/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png",
+      "source": "https://framerusercontent.com/images/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png?width=953&height=441"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 146278,
+      "sha256": "27079c600e8fa15a7b0a9c8e7ac58a31a30187463aba03cf89e2ff9a77c05ded",
+      "width": 953,
+      "height": 441
+    },
+    {
+      "path": "/assets/DP1WtRfde9Tdz2vgYX8gFdqbA.png",
+      "source": "https://framerusercontent.com/images/DP1WtRfde9Tdz2vgYX8gFdqbA.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/DP1WtRfde9Tdz2vgYX8gFdqbA.png?width=935&height=465"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 89913,
+      "sha256": "9af7a4dc29aec4f0eaaf07a304afdd60fd6c8f7da257b303699591aef476e474",
+      "width": 935,
+      "height": 465
+    },
+    {
+      "path": "/assets/DmZMPUmQZLnl2WBPT0iSjURNo.png",
+      "source": "https://framerusercontent.com/images/DmZMPUmQZLnl2WBPT0iSjURNo.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/DmZMPUmQZLnl2WBPT0iSjURNo.png?width=1500&height=888"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 285970,
+      "sha256": "7f0420aa09673f6af144d4353ae429216b81e621f32cc01c5d61407dbbc9d869",
+      "width": 1500,
+      "height": 888
+    },
+    {
+      "path": "/assets/E3GxOBDRm5H9AbsAGYOEXXEvvM.png",
+      "source": "https://framerusercontent.com/images/E3GxOBDRm5H9AbsAGYOEXXEvvM.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/E3GxOBDRm5H9AbsAGYOEXXEvvM.png?width=1065&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 605646,
+      "sha256": "c78dbbef36dc96449c2206280378693f583594134cc7627565d7a03a0ae1762e",
+      "width": 1065,
+      "height": 1500
+    },
+    {
+      "path": "/assets/GLnFxH8Vhvi9FBREGytBlmvJHc.png",
+      "source": "https://framerusercontent.com/images/GLnFxH8Vhvi9FBREGytBlmvJHc.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/GLnFxH8Vhvi9FBREGytBlmvJHc.png?width=769&height=1063"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 180437,
+      "sha256": "ddebb38a395bf8f391bd15b71e2675a694a2e661e41781a650f4160001d74bd0",
+      "width": 769,
+      "height": 1063
+    },
+    {
+      "path": "/assets/GarSVUmYRcFWvHHR75ts4L1fKE.png",
+      "source": "https://framerusercontent.com/images/GarSVUmYRcFWvHHR75ts4L1fKE.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/GarSVUmYRcFWvHHR75ts4L1fKE.png?width=809&height=931"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 303453,
+      "sha256": "ff86e13ba61b48bd20253cc725506e7ceeb8a3e067c5805c6347557cd8238709",
+      "width": 809,
+      "height": 931
+    },
+    {
+      "path": "/assets/JCzfwCzd2vc29cr1eNWQF1JyeY.png",
+      "source": "https://framerusercontent.com/images/JCzfwCzd2vc29cr1eNWQF1JyeY.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/JCzfwCzd2vc29cr1eNWQF1JyeY.png?width=635&height=841"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 129007,
+      "sha256": "575cf76d158f65e52064b47777405e675df1b60e445ce7cd995b364bc4b63545",
+      "width": 635,
+      "height": 841
+    },
+    {
+      "path": "/assets/K6QPl0jxT03KsitwbUdPjIKN4A.png",
+      "source": "https://framerusercontent.com/images/K6QPl0jxT03KsitwbUdPjIKN4A.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/K6QPl0jxT03KsitwbUdPjIKN4A.png?width=1145&height=433"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 143644,
+      "sha256": "381a62189d63eb55371782b132edb3f1c07b43dfcb7ff8033828408ec22412a9",
+      "width": 1145,
+      "height": 433
+    },
+    {
+      "path": "/assets/Kl2g23gPjLqU4TuKqBqDJRdIA.png",
+      "source": "https://framerusercontent.com/images/Kl2g23gPjLqU4TuKqBqDJRdIA.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/Kl2g23gPjLqU4TuKqBqDJRdIA.png?width=523&height=1344"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 203946,
+      "sha256": "7a22bcd82b58050a8aaba25b0947eebc7ef36fa469128bb04f6888b70f9a242a",
+      "width": 523,
+      "height": 1344
+    },
+    {
+      "path": "/assets/O6Nnrj79qWSQDwpXixjbtKgc.png",
+      "source": "https://framerusercontent.com/images/O6Nnrj79qWSQDwpXixjbtKgc.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/O6Nnrj79qWSQDwpXixjbtKgc.png?width=1153&height=531"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 129138,
+      "sha256": "2ffc423139acadbbfc5e0b70f7c2bde6b97542d257b270bb154ec1252cd75bdf",
+      "width": 1153,
+      "height": 531
+    },
+    {
+      "path": "/assets/OtWYv2rCLipJs5CRS93qIsA7IDU.png",
+      "source": "https://framerusercontent.com/images/OtWYv2rCLipJs5CRS93qIsA7IDU.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/OtWYv2rCLipJs5CRS93qIsA7IDU.png?width=1163&height=403"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 136765,
+      "sha256": "1ab6f7afaa67c35c1c98d6a8296ba58a50a418b22a05af5b0ac5e20f224619b1",
+      "width": 1163,
+      "height": 403
+    },
+    {
+      "path": "/assets/PWGSTm2XSsl8QaDVbb9zS1Zh8.png",
+      "source": "https://framerusercontent.com/images/PWGSTm2XSsl8QaDVbb9zS1Zh8.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/PWGSTm2XSsl8QaDVbb9zS1Zh8.png?width=1413&height=955"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 446899,
+      "sha256": "f7c3b8f80c6fd6ae68372d3db3a0b24cbd23635abc629cd6d4e72473291efe5b",
+      "width": 1413,
+      "height": 955
+    },
+    {
+      "path": "/assets/Q2tFF5v3bEls7XbBYKJSvM.png",
+      "source": "https://framerusercontent.com/images/Q2tFF5v3bEls7XbBYKJSvM.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/Q2tFF5v3bEls7XbBYKJSvM.png?width=1124&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 461562,
+      "sha256": "f018ac9b118f202c1b42e92d06006a952fdfe5cda2ef9eebdc0b58c7ac1bdeef",
+      "width": 1124,
+      "height": 1500
+    },
+    {
+      "path": "/assets/QUf7dIUxBpBMyNA6QAwje1AHDGk.png",
+      "source": "https://framerusercontent.com/images/QUf7dIUxBpBMyNA6QAwje1AHDGk.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/QUf7dIUxBpBMyNA6QAwje1AHDGk.png?width=1500&height=747"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 179185,
+      "sha256": "276b9930992a49fa8e0fe7ccc9907f43d6826b675167fb7179384e4f461f0fa8",
+      "width": 1500,
+      "height": 747
+    },
+    {
+      "path": "/assets/TH23NQOUHHMfJEZZmR9vLvLhfYM.png",
+      "source": "https://framerusercontent.com/images/TH23NQOUHHMfJEZZmR9vLvLhfYM.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/TH23NQOUHHMfJEZZmR9vLvLhfYM.png?width=995&height=941"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 392725,
+      "sha256": "577a8b83be622c25694acc6f820ff0691b3abe0379f1c5b8d3c9477cabeab3c1",
+      "width": 995,
+      "height": 941
+    },
+    {
+      "path": "/assets/TJsia5VG0GDOQESYUhqMOTJZYfY.png",
+      "source": "https://framerusercontent.com/images/TJsia5VG0GDOQESYUhqMOTJZYfY.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/TJsia5VG0GDOQESYUhqMOTJZYfY.png?width=469&height=1265"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 111033,
+      "sha256": "5e4a3414dfcd0577c0351ecc04f735ba50c6591d5b7fe7aa3e5633e3f84cb606",
+      "width": 469,
+      "height": 1265
+    },
+    {
+      "path": "/assets/ZGkX0kCJy00VR21miochPtJZl0.png",
+      "source": "https://framerusercontent.com/images/ZGkX0kCJy00VR21miochPtJZl0.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/ZGkX0kCJy00VR21miochPtJZl0.png?width=729&height=991"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 272297,
+      "sha256": "4473cb77a5b813dfb415a46d25b3f3b86d9b64930ebf9bb95c53150fc2365008",
+      "width": 729,
+      "height": 991
+    },
+    {
+      "path": "/assets/Zz0zJBGiix21GMQTvtnTaofmbDw.png",
+      "source": "https://framerusercontent.com/images/Zz0zJBGiix21GMQTvtnTaofmbDw.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/Zz0zJBGiix21GMQTvtnTaofmbDw.png?width=1500&height=903"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 233335,
+      "sha256": "bc17791bbba922f76a945dd6610874fd806071408964534712172017d2d02567",
+      "width": 1500,
+      "height": 903
+    },
+    {
+      "path": "/assets/aB0M91VYl9fvsLs72AnYo8UoGog.png",
+      "source": "https://framerusercontent.com/images/aB0M91VYl9fvsLs72AnYo8UoGog.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/aB0M91VYl9fvsLs72AnYo8UoGog.png?width=572&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 245011,
+      "sha256": "25834ef27df44a752e9ae6f99aa16d7050391f4e30205e96ccde34c6c925b530",
+      "width": 572,
+      "height": 1500
+    },
+    {
+      "path": "/assets/aB6REojtvKGo4qS2JYqy62GIs.png",
+      "source": "https://framerusercontent.com/images/aB6REojtvKGo4qS2JYqy62GIs.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/aB6REojtvKGo4qS2JYqy62GIs.png?width=1500&height=917"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 334688,
+      "sha256": "b3f5c94c1ec491f197d49a950cafef42e52269f769bb4fa843dc53108bb8f03d",
+      "width": 1500,
+      "height": 917
+    },
+    {
+      "path": "/assets/ecJYCFKzr5OXIBPq29RxaQOszfY.png",
+      "source": "https://framerusercontent.com/images/ecJYCFKzr5OXIBPq29RxaQOszfY.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/ecJYCFKzr5OXIBPq29RxaQOszfY.png?width=1334&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 873225,
+      "sha256": "0adfe50528bdb9bd8fe6a1f055ec26be62f2bca5e119278e8450d35023aa8e05",
+      "width": 1334,
+      "height": 1500
+    },
+    {
+      "path": "/assets/fETSgSpJRledYHqB8ERgCE0.png",
+      "source": "https://framerusercontent.com/images/fETSgSpJRledYHqB8ERgCE0.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/fETSgSpJRledYHqB8ERgCE0.png?width=451&height=1181"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 201159,
+      "sha256": "cd6c68648f9237273681ebcac3ff3648aedc3367c070bb1280cc58cf61b60028",
+      "width": 451,
+      "height": 1181
+    },
+    {
+      "path": "/assets/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png",
+      "source": "https://framerusercontent.com/images/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png?width=457&height=1265"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 175208,
+      "sha256": "20bcf491599002582ef0cd0dcfcf2ebd61b99756e0413be7efef1c7865a5973d",
+      "width": 457,
+      "height": 1265
+    },
+    {
+      "path": "/assets/h6PK8hijaIEwUrkQJH8vvJvX8PI.png",
+      "source": "https://framerusercontent.com/images/h6PK8hijaIEwUrkQJH8vvJvX8PI.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/h6PK8hijaIEwUrkQJH8vvJvX8PI.png?width=431&height=1221"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 147272,
+      "sha256": "388679b6b5ab217121cf80b2e89cb14c8bf663c3e17b7e877553bdd8e0f6bb0a",
+      "width": 431,
+      "height": 1221
+    },
+    {
+      "path": "/assets/i4uDOrvJkX7RPna7euwLHugskCU.png",
+      "source": "https://framerusercontent.com/images/i4uDOrvJkX7RPna7euwLHugskCU.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/i4uDOrvJkX7RPna7euwLHugskCU.png?width=1177&height=717"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 207642,
+      "sha256": "4dbfb116ef9fe6a0f95d9f850b16211bb322b8943954125e89ee3d7bf93a267d",
+      "width": 1177,
+      "height": 717
+    },
+    {
+      "path": "/assets/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png",
+      "source": "https://framerusercontent.com/images/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png?width=1021&height=679"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 155672,
+      "sha256": "f1499dd18d77e79e568eb7f62a35b268b538b053435dfe3792fd04479dca23a8",
+      "width": 1021,
+      "height": 679
+    },
+    {
+      "path": "/assets/jTlpl4onUFoGlIAl8DHltxXSis.png",
+      "source": "https://framerusercontent.com/images/jTlpl4onUFoGlIAl8DHltxXSis.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/jTlpl4onUFoGlIAl8DHltxXSis.png?width=1030&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 496080,
+      "sha256": "0c711e2feb022e81659a5674d41b1364a6315c41eeff79cb78b7879b36b5feae",
+      "width": 1030,
+      "height": 1500
+    },
+    {
+      "path": "/assets/kyCyzCebqycrO7ijocTIOgJaK0.png",
+      "source": "https://framerusercontent.com/images/kyCyzCebqycrO7ijocTIOgJaK0.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/kyCyzCebqycrO7ijocTIOgJaK0.png?width=743&height=1107"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 334442,
+      "sha256": "552a076230e7256088921a7e5843d4e2f22f4f8be53a26ef59ab54c9683b73fc",
+      "width": 743,
+      "height": 1107
+    },
+    {
+      "path": "/assets/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png",
+      "source": "https://framerusercontent.com/images/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png?width=497&height=1227"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 183642,
+      "sha256": "7a8023d8dcabd261ccd8741a6fbd03c2a67fa669209b26f66006e06665f61ade",
+      "width": 497,
+      "height": 1227
+    },
+    {
+      "path": "/assets/rAdlNXYTG88V7SIEDDsYYosVSq4.png",
+      "source": "https://framerusercontent.com/images/rAdlNXYTG88V7SIEDDsYYosVSq4.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/rAdlNXYTG88V7SIEDDsYYosVSq4.png?width=542&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 106285,
+      "sha256": "f0e09e5a2525300956e331a19ed06735bf6dcf6b17af2fd680e570d1ee868433",
+      "width": 542,
+      "height": 1500
+    },
+    {
+      "path": "/assets/vbcePxXnuAfo5xArFgBhvSQWvcM.png",
+      "source": "https://framerusercontent.com/images/vbcePxXnuAfo5xArFgBhvSQWvcM.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/vbcePxXnuAfo5xArFgBhvSQWvcM.png?width=1500&height=485"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 128170,
+      "sha256": "df93ec7593b5de5db0c6712c2a382f73b6eb30610308cdbe32e797a568532b5c",
+      "width": 1500,
+      "height": 485
+    },
+    {
+      "path": "/assets/wnyS7dawBofsuguSJ2H5lhGYfcQ.png",
+      "source": "https://framerusercontent.com/images/wnyS7dawBofsuguSJ2H5lhGYfcQ.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/wnyS7dawBofsuguSJ2H5lhGYfcQ.png?width=463&height=1217"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 65683,
+      "sha256": "7b8f265db38cff164614edb81c2825b904667a38e13cf142845b8e56708f9be7",
+      "width": 463,
+      "height": 1217
+    },
+    {
+      "path": "/assets/xGURVPw9k0NVvDsPcyYkFZimO9Y.png",
+      "source": "https://framerusercontent.com/images/xGURVPw9k0NVvDsPcyYkFZimO9Y.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/xGURVPw9k0NVvDsPcyYkFZimO9Y.png?width=797&height=1003"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 133430,
+      "sha256": "d244cfc87ec3db5a8cdfed997dbad32350178e7b92b146dc93a7d2cf279c70e9",
+      "width": 797,
+      "height": 1003
+    },
+    {
+      "path": "/assets/xckF2niD5qvuxEFO5ine2XwM78.png",
+      "source": "https://framerusercontent.com/images/xckF2niD5qvuxEFO5ine2XwM78.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/xckF2niD5qvuxEFO5ine2XwM78.png?width=1500&height=531"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 219477,
+      "sha256": "2239682700385f5725b284198a07c00ff331423b3e5b228d35e1febf14d8a05f",
+      "width": 1500,
+      "height": 531
+    },
+    {
+      "path": "/assets/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png",
+      "source": "https://framerusercontent.com/images/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png?width=787&height=965"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 317719,
+      "sha256": "e997be5057ae2e50de8809d649a683bcb46ee59db27dc80fc2bf7672adae74fc",
+      "width": 787,
+      "height": 965
+    },
+    {
+      "path": "/assets/yVrDFnBe6F9QNbXKzDUoM2TeicU.png",
+      "source": "https://framerusercontent.com/images/yVrDFnBe6F9QNbXKzDUoM2TeicU.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/yVrDFnBe6F9QNbXKzDUoM2TeicU.png?width=779&height=1500"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 395719,
+      "sha256": "9d95bb415486f375848bb20bc314e52867f55b65c0457b23c7f141999d3e1f0a",
+      "width": 779,
+      "height": 1500
+    },
+    {
+      "path": "/assets/zqq2DHfzGPgRCNGkBj9w24yA5o.png",
+      "source": "https://framerusercontent.com/images/zqq2DHfzGPgRCNGkBj9w24yA5o.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/zqq2DHfzGPgRCNGkBj9w24yA5o.png?width=445&height=1251"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 156099,
+      "sha256": "b8f7dfa1f17312aed44a70a093d4ed75e5e45f7af1ecfb8b33df4da1c975b850",
+      "width": 445,
+      "height": 1251
+    },
+    {
+      "path": "/assets/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png",
+      "source": "https://framerusercontent.com/images/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png",
+      "sourceVariants": [
+        "https://framerusercontent.com/images/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png?width=1495&height=887"
+      ],
+      "usedBy": "outfit reels",
+      "bytes": 485412,
+      "sha256": "2ed63f7d96eb6e385fb6f6b05af5a18cfc9c1dc4e5cc64c134d5d14dd8e4d4f2",
+      "width": 1495,
+      "height": 887
+    },
+    {
+      "path": "/fonts/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2",
+      "source": "https://framerusercontent.com/third-party-assets/fontshare/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Clash Display",
+      "weight": 700,
+      "style": "normal",
+      "bytes": 14544,
+      "sha256": "532795f825c5a28b807c0323e27939c638e6289d5870c05b962b6c0916407476"
+    },
+    {
+      "path": "/fonts/5vvr9Vy74if2I6bQbJvbw7SY1pQ.woff2",
+      "source": "https://framerusercontent.com/assets/5vvr9Vy74if2I6bQbJvbw7SY1pQ.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 8896,
+      "sha256": "68cf5b575705c54b915a806a6666344a65b010388b588311629a8009af66b87a"
+    },
+    {
+      "path": "/fonts/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2",
+      "source": "https://framerusercontent.com/third-party-assets/fontshare/wf/P2LQKHE6KA6ZP4AAGN72KDWMHH6ZH3TA/ZC32TK2P7FPS5GFTL46EU6KQJA24ZYDB/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Satoshi",
+      "weight": 500,
+      "style": "normal",
+      "bytes": 25596,
+      "sha256": "af02a72246f53ad49c44a591921edbd39ec8258a03d8cc2e0532aa1e497e85b4"
+    },
+    {
+      "path": "/fonts/EOr0mi4hNtlgWNn9if640EZzXCo.woff2",
+      "source": "https://framerusercontent.com/assets/EOr0mi4hNtlgWNn9if640EZzXCo.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 7116,
+      "sha256": "af9fa49a46e2b4bb090462e8222f43b426593ce31aca150401aa8ebf5c5b5929"
+    },
+    {
+      "path": "/fonts/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2",
+      "source": "https://framerusercontent.com/assets/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 27380,
+      "sha256": "362b168da82d69bc67d2a358fa20c59151cb4ceac8a5506be6baef5e6827fa42"
+    },
+    {
+      "path": "/fonts/JeYwfuaPfZHQhEG8U5gtPDZ7WQ.woff2",
+      "source": "https://framerusercontent.com/assets/JeYwfuaPfZHQhEG8U5gtPDZ7WQ.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 25348,
+      "sha256": "88f8b52e9e88c8334d8a644d652c94df6bdf25c836729609e9a8f83d35189d11"
+    },
+    {
+      "path": "/fonts/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2",
+      "source": "https://framerusercontent.com/third-party-assets/fontshare/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Satoshi",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 25516,
+      "sha256": "50dca57f0b77918e0fb7dac998c3f5ef6b0c2a29657da97658a04f98ac532fc5"
+    },
+    {
+      "path": "/fonts/OYrD2tBIBPvoJXiIHnLoOXnY9M.woff2",
+      "source": "https://framerusercontent.com/assets/OYrD2tBIBPvoJXiIHnLoOXnY9M.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 6652,
+      "sha256": "3d9aaa88875ebe3c7140cc0a43dfd88f844008e24720bb5095157b66c3a15a52"
+    },
+    {
+      "path": "/fonts/Y9k9QrlZAqio88Klkmbd8VoMQc.woff2",
+      "source": "https://framerusercontent.com/assets/Y9k9QrlZAqio88Klkmbd8VoMQc.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 4504,
+      "sha256": "8d68edfec2489a4cf7478dfeb1bceae1d4661fe42d887ec5e01e5e3f0e12d2fd"
+    },
+    {
+      "path": "/fonts/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2",
+      "source": "https://framerusercontent.com/third-party-assets/fontshare/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Clash Display",
+      "weight": 600,
+      "style": "normal",
+      "bytes": 15284,
+      "sha256": "e748ea11c49f39ae2375dce4fbda8dc971c5ca8b64ac8a838b5daba96f61a10a"
+    },
+    {
+      "path": "/fonts/b6Y37FthZeALduNqHicBT6FutY.woff2",
+      "source": "https://framerusercontent.com/assets/b6Y37FthZeALduNqHicBT6FutY.woff2",
+      "sourceVariants": [],
+      "usedBy": "typography",
+      "family": "Inter",
+      "weight": 400,
+      "style": "normal",
+      "bytes": 4168,
+      "sha256": "f2207c07c5ac395d1d8c33f46655ded6aea7e66269431e3f943693c0318441dc"
+    }
+  ],
+  "byUrl": {
+    "https://framerusercontent.com/assets/5vvr9Vy74if2I6bQbJvbw7SY1pQ.woff2": "/fonts/5vvr9Vy74if2I6bQbJvbw7SY1pQ.woff2",
+    "https://framerusercontent.com/assets/EOr0mi4hNtlgWNn9if640EZzXCo.woff2": "/fonts/EOr0mi4hNtlgWNn9if640EZzXCo.woff2",
+    "https://framerusercontent.com/assets/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2": "/fonts/GrgcKwrN6d3Uz8EwcLHZxwEfC4.woff2",
+    "https://framerusercontent.com/assets/JeYwfuaPfZHQhEG8U5gtPDZ7WQ.woff2": "/fonts/JeYwfuaPfZHQhEG8U5gtPDZ7WQ.woff2",
+    "https://framerusercontent.com/assets/OYrD2tBIBPvoJXiIHnLoOXnY9M.woff2": "/fonts/OYrD2tBIBPvoJXiIHnLoOXnY9M.woff2",
+    "https://framerusercontent.com/assets/Y9k9QrlZAqio88Klkmbd8VoMQc.woff2": "/fonts/Y9k9QrlZAqio88Klkmbd8VoMQc.woff2",
+    "https://framerusercontent.com/assets/b6Y37FthZeALduNqHicBT6FutY.woff2": "/fonts/b6Y37FthZeALduNqHicBT6FutY.woff2",
+    "https://framerusercontent.com/images/2VJOMoNLWWlUggP7VPgiq0CUwjE.png": "/assets/2VJOMoNLWWlUggP7VPgiq0CUwjE.png",
+    "https://framerusercontent.com/images/2VJOMoNLWWlUggP7VPgiq0CUwjE.png?width=1500&height=447": "/assets/2VJOMoNLWWlUggP7VPgiq0CUwjE.png",
+    "https://framerusercontent.com/images/56XcHUgSPjQk6eeOtuZBpFUOLo.png": "/assets/56XcHUgSPjQk6eeOtuZBpFUOLo.png",
+    "https://framerusercontent.com/images/56XcHUgSPjQk6eeOtuZBpFUOLo.png?width=1089&height=1500": "/assets/56XcHUgSPjQk6eeOtuZBpFUOLo.png",
+    "https://framerusercontent.com/images/7kwybQd0cAlO1ABqHDTAEJwIun8.png": "/assets/7kwybQd0cAlO1ABqHDTAEJwIun8.png",
+    "https://framerusercontent.com/images/7kwybQd0cAlO1ABqHDTAEJwIun8.png?width=449&height=1167": "/assets/7kwybQd0cAlO1ABqHDTAEJwIun8.png",
+    "https://framerusercontent.com/images/8un1Y4ez4ATG339nhnANRq2F0MI.png": "/assets/8un1Y4ez4ATG339nhnANRq2F0MI.png",
+    "https://framerusercontent.com/images/8un1Y4ez4ATG339nhnANRq2F0MI.png?width=1500&height=671": "/assets/8un1Y4ez4ATG339nhnANRq2F0MI.png",
+    "https://framerusercontent.com/images/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png": "/assets/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png",
+    "https://framerusercontent.com/images/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png?width=953&height=441": "/assets/BcGGu7O0W4hVv9ZYHL3yEYJsZ8Y.png",
+    "https://framerusercontent.com/images/DP1WtRfde9Tdz2vgYX8gFdqbA.png": "/assets/DP1WtRfde9Tdz2vgYX8gFdqbA.png",
+    "https://framerusercontent.com/images/DP1WtRfde9Tdz2vgYX8gFdqbA.png?width=935&height=465": "/assets/DP1WtRfde9Tdz2vgYX8gFdqbA.png",
+    "https://framerusercontent.com/images/DmZMPUmQZLnl2WBPT0iSjURNo.png": "/assets/DmZMPUmQZLnl2WBPT0iSjURNo.png",
+    "https://framerusercontent.com/images/DmZMPUmQZLnl2WBPT0iSjURNo.png?width=1500&height=888": "/assets/DmZMPUmQZLnl2WBPT0iSjURNo.png",
+    "https://framerusercontent.com/images/E3GxOBDRm5H9AbsAGYOEXXEvvM.png": "/assets/E3GxOBDRm5H9AbsAGYOEXXEvvM.png",
+    "https://framerusercontent.com/images/E3GxOBDRm5H9AbsAGYOEXXEvvM.png?width=1065&height=1500": "/assets/E3GxOBDRm5H9AbsAGYOEXXEvvM.png",
+    "https://framerusercontent.com/images/GLnFxH8Vhvi9FBREGytBlmvJHc.png": "/assets/GLnFxH8Vhvi9FBREGytBlmvJHc.png",
+    "https://framerusercontent.com/images/GLnFxH8Vhvi9FBREGytBlmvJHc.png?width=769&height=1063": "/assets/GLnFxH8Vhvi9FBREGytBlmvJHc.png",
+    "https://framerusercontent.com/images/GarSVUmYRcFWvHHR75ts4L1fKE.png": "/assets/GarSVUmYRcFWvHHR75ts4L1fKE.png",
+    "https://framerusercontent.com/images/GarSVUmYRcFWvHHR75ts4L1fKE.png?width=809&height=931": "/assets/GarSVUmYRcFWvHHR75ts4L1fKE.png",
+    "https://framerusercontent.com/images/JCzfwCzd2vc29cr1eNWQF1JyeY.png": "/assets/JCzfwCzd2vc29cr1eNWQF1JyeY.png",
+    "https://framerusercontent.com/images/JCzfwCzd2vc29cr1eNWQF1JyeY.png?width=635&height=841": "/assets/JCzfwCzd2vc29cr1eNWQF1JyeY.png",
+    "https://framerusercontent.com/images/K6QPl0jxT03KsitwbUdPjIKN4A.png": "/assets/K6QPl0jxT03KsitwbUdPjIKN4A.png",
+    "https://framerusercontent.com/images/K6QPl0jxT03KsitwbUdPjIKN4A.png?width=1145&height=433": "/assets/K6QPl0jxT03KsitwbUdPjIKN4A.png",
+    "https://framerusercontent.com/images/Kl2g23gPjLqU4TuKqBqDJRdIA.png": "/assets/Kl2g23gPjLqU4TuKqBqDJRdIA.png",
+    "https://framerusercontent.com/images/Kl2g23gPjLqU4TuKqBqDJRdIA.png?width=523&height=1344": "/assets/Kl2g23gPjLqU4TuKqBqDJRdIA.png",
+    "https://framerusercontent.com/images/O6Nnrj79qWSQDwpXixjbtKgc.png": "/assets/O6Nnrj79qWSQDwpXixjbtKgc.png",
+    "https://framerusercontent.com/images/O6Nnrj79qWSQDwpXixjbtKgc.png?width=1153&height=531": "/assets/O6Nnrj79qWSQDwpXixjbtKgc.png",
+    "https://framerusercontent.com/images/OtWYv2rCLipJs5CRS93qIsA7IDU.png": "/assets/OtWYv2rCLipJs5CRS93qIsA7IDU.png",
+    "https://framerusercontent.com/images/OtWYv2rCLipJs5CRS93qIsA7IDU.png?width=1163&height=403": "/assets/OtWYv2rCLipJs5CRS93qIsA7IDU.png",
+    "https://framerusercontent.com/images/PWGSTm2XSsl8QaDVbb9zS1Zh8.png": "/assets/PWGSTm2XSsl8QaDVbb9zS1Zh8.png",
+    "https://framerusercontent.com/images/PWGSTm2XSsl8QaDVbb9zS1Zh8.png?width=1413&height=955": "/assets/PWGSTm2XSsl8QaDVbb9zS1Zh8.png",
+    "https://framerusercontent.com/images/Q2tFF5v3bEls7XbBYKJSvM.png": "/assets/Q2tFF5v3bEls7XbBYKJSvM.png",
+    "https://framerusercontent.com/images/Q2tFF5v3bEls7XbBYKJSvM.png?width=1124&height=1500": "/assets/Q2tFF5v3bEls7XbBYKJSvM.png",
+    "https://framerusercontent.com/images/QUf7dIUxBpBMyNA6QAwje1AHDGk.png": "/assets/QUf7dIUxBpBMyNA6QAwje1AHDGk.png",
+    "https://framerusercontent.com/images/QUf7dIUxBpBMyNA6QAwje1AHDGk.png?width=1500&height=747": "/assets/QUf7dIUxBpBMyNA6QAwje1AHDGk.png",
+    "https://framerusercontent.com/images/TH23NQOUHHMfJEZZmR9vLvLhfYM.png": "/assets/TH23NQOUHHMfJEZZmR9vLvLhfYM.png",
+    "https://framerusercontent.com/images/TH23NQOUHHMfJEZZmR9vLvLhfYM.png?width=995&height=941": "/assets/TH23NQOUHHMfJEZZmR9vLvLhfYM.png",
+    "https://framerusercontent.com/images/TJsia5VG0GDOQESYUhqMOTJZYfY.png": "/assets/TJsia5VG0GDOQESYUhqMOTJZYfY.png",
+    "https://framerusercontent.com/images/TJsia5VG0GDOQESYUhqMOTJZYfY.png?width=469&height=1265": "/assets/TJsia5VG0GDOQESYUhqMOTJZYfY.png",
+    "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png": "/assets/YiUnZTXr74PD1drE1Th6MZvyUj4.png",
+    "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png?scale-down-to=1024&width=1024&height=1280": "/assets/YiUnZTXr74PD1drE1Th6MZvyUj4.png",
+    "https://framerusercontent.com/images/YiUnZTXr74PD1drE1Th6MZvyUj4.png?width=1024&height=1280": "/assets/YiUnZTXr74PD1drE1Th6MZvyUj4.png",
+    "https://framerusercontent.com/images/ZGkX0kCJy00VR21miochPtJZl0.png": "/assets/ZGkX0kCJy00VR21miochPtJZl0.png",
+    "https://framerusercontent.com/images/ZGkX0kCJy00VR21miochPtJZl0.png?width=729&height=991": "/assets/ZGkX0kCJy00VR21miochPtJZl0.png",
+    "https://framerusercontent.com/images/Zz0zJBGiix21GMQTvtnTaofmbDw.png": "/assets/Zz0zJBGiix21GMQTvtnTaofmbDw.png",
+    "https://framerusercontent.com/images/Zz0zJBGiix21GMQTvtnTaofmbDw.png?width=1500&height=903": "/assets/Zz0zJBGiix21GMQTvtnTaofmbDw.png",
+    "https://framerusercontent.com/images/aB0M91VYl9fvsLs72AnYo8UoGog.png": "/assets/aB0M91VYl9fvsLs72AnYo8UoGog.png",
+    "https://framerusercontent.com/images/aB0M91VYl9fvsLs72AnYo8UoGog.png?width=572&height=1500": "/assets/aB0M91VYl9fvsLs72AnYo8UoGog.png",
+    "https://framerusercontent.com/images/aB6REojtvKGo4qS2JYqy62GIs.png": "/assets/aB6REojtvKGo4qS2JYqy62GIs.png",
+    "https://framerusercontent.com/images/aB6REojtvKGo4qS2JYqy62GIs.png?width=1500&height=917": "/assets/aB6REojtvKGo4qS2JYqy62GIs.png",
+    "https://framerusercontent.com/images/ecJYCFKzr5OXIBPq29RxaQOszfY.png": "/assets/ecJYCFKzr5OXIBPq29RxaQOszfY.png",
+    "https://framerusercontent.com/images/ecJYCFKzr5OXIBPq29RxaQOszfY.png?width=1334&height=1500": "/assets/ecJYCFKzr5OXIBPq29RxaQOszfY.png",
+    "https://framerusercontent.com/images/fETSgSpJRledYHqB8ERgCE0.png": "/assets/fETSgSpJRledYHqB8ERgCE0.png",
+    "https://framerusercontent.com/images/fETSgSpJRledYHqB8ERgCE0.png?width=451&height=1181": "/assets/fETSgSpJRledYHqB8ERgCE0.png",
+    "https://framerusercontent.com/images/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png": "/assets/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png",
+    "https://framerusercontent.com/images/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png?width=457&height=1265": "/assets/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png",
+    "https://framerusercontent.com/images/h6PK8hijaIEwUrkQJH8vvJvX8PI.png": "/assets/h6PK8hijaIEwUrkQJH8vvJvX8PI.png",
+    "https://framerusercontent.com/images/h6PK8hijaIEwUrkQJH8vvJvX8PI.png?width=431&height=1221": "/assets/h6PK8hijaIEwUrkQJH8vvJvX8PI.png",
+    "https://framerusercontent.com/images/i4uDOrvJkX7RPna7euwLHugskCU.png": "/assets/i4uDOrvJkX7RPna7euwLHugskCU.png",
+    "https://framerusercontent.com/images/i4uDOrvJkX7RPna7euwLHugskCU.png?width=1177&height=717": "/assets/i4uDOrvJkX7RPna7euwLHugskCU.png",
+    "https://framerusercontent.com/images/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png": "/assets/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png",
+    "https://framerusercontent.com/images/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png?width=1021&height=679": "/assets/j6ZOQr3fKYNUmDy2K2fQXlj9Vs.png",
+    "https://framerusercontent.com/images/jTlpl4onUFoGlIAl8DHltxXSis.png": "/assets/jTlpl4onUFoGlIAl8DHltxXSis.png",
+    "https://framerusercontent.com/images/jTlpl4onUFoGlIAl8DHltxXSis.png?width=1030&height=1500": "/assets/jTlpl4onUFoGlIAl8DHltxXSis.png",
+    "https://framerusercontent.com/images/kyCyzCebqycrO7ijocTIOgJaK0.png": "/assets/kyCyzCebqycrO7ijocTIOgJaK0.png",
+    "https://framerusercontent.com/images/kyCyzCebqycrO7ijocTIOgJaK0.png?width=743&height=1107": "/assets/kyCyzCebqycrO7ijocTIOgJaK0.png",
+    "https://framerusercontent.com/images/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png": "/assets/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png",
+    "https://framerusercontent.com/images/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png?width=497&height=1227": "/assets/pqhjCUxE3cBYyWE3iPyAwsgNqk8.png",
+    "https://framerusercontent.com/images/rAdlNXYTG88V7SIEDDsYYosVSq4.png": "/assets/rAdlNXYTG88V7SIEDDsYYosVSq4.png",
+    "https://framerusercontent.com/images/rAdlNXYTG88V7SIEDDsYYosVSq4.png?width=542&height=1500": "/assets/rAdlNXYTG88V7SIEDDsYYosVSq4.png",
+    "https://framerusercontent.com/images/vbcePxXnuAfo5xArFgBhvSQWvcM.png": "/assets/vbcePxXnuAfo5xArFgBhvSQWvcM.png",
+    "https://framerusercontent.com/images/vbcePxXnuAfo5xArFgBhvSQWvcM.png?width=1500&height=485": "/assets/vbcePxXnuAfo5xArFgBhvSQWvcM.png",
+    "https://framerusercontent.com/images/wnyS7dawBofsuguSJ2H5lhGYfcQ.png": "/assets/wnyS7dawBofsuguSJ2H5lhGYfcQ.png",
+    "https://framerusercontent.com/images/wnyS7dawBofsuguSJ2H5lhGYfcQ.png?width=463&height=1217": "/assets/wnyS7dawBofsuguSJ2H5lhGYfcQ.png",
+    "https://framerusercontent.com/images/xGURVPw9k0NVvDsPcyYkFZimO9Y.png": "/assets/xGURVPw9k0NVvDsPcyYkFZimO9Y.png",
+    "https://framerusercontent.com/images/xGURVPw9k0NVvDsPcyYkFZimO9Y.png?width=797&height=1003": "/assets/xGURVPw9k0NVvDsPcyYkFZimO9Y.png",
+    "https://framerusercontent.com/images/xckF2niD5qvuxEFO5ine2XwM78.png": "/assets/xckF2niD5qvuxEFO5ine2XwM78.png",
+    "https://framerusercontent.com/images/xckF2niD5qvuxEFO5ine2XwM78.png?width=1500&height=531": "/assets/xckF2niD5qvuxEFO5ine2XwM78.png",
+    "https://framerusercontent.com/images/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png": "/assets/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png",
+    "https://framerusercontent.com/images/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png?width=787&height=965": "/assets/xdPzBTPOlyAwNMuYx9p4OZoe2YM.png",
+    "https://framerusercontent.com/images/yVrDFnBe6F9QNbXKzDUoM2TeicU.png": "/assets/yVrDFnBe6F9QNbXKzDUoM2TeicU.png",
+    "https://framerusercontent.com/images/yVrDFnBe6F9QNbXKzDUoM2TeicU.png?width=779&height=1500": "/assets/yVrDFnBe6F9QNbXKzDUoM2TeicU.png",
+    "https://framerusercontent.com/images/zqq2DHfzGPgRCNGkBj9w24yA5o.png": "/assets/zqq2DHfzGPgRCNGkBj9w24yA5o.png",
+    "https://framerusercontent.com/images/zqq2DHfzGPgRCNGkBj9w24yA5o.png?width=445&height=1251": "/assets/zqq2DHfzGPgRCNGkBj9w24yA5o.png",
+    "https://framerusercontent.com/images/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png": "/assets/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png",
+    "https://framerusercontent.com/images/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png?width=1495&height=887": "/assets/zxFVRHFG9RT0ZeBwMvUCnjj5EU.png",
+    "https://framerusercontent.com/third-party-assets/fontshare/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2": "/fonts/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2",
+    "https://framerusercontent.com/third-party-assets/fontshare/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2": "/fonts/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2",
+    "https://framerusercontent.com/third-party-assets/fontshare/wf/P2LQKHE6KA6ZP4AAGN72KDWMHH6ZH3TA/ZC32TK2P7FPS5GFTL46EU6KQJA24ZYDB/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2": "/fonts/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2",
+    "https://framerusercontent.com/third-party-assets/fontshare/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2": "/fonts/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2"
+  }
+}
