@@ -13,8 +13,8 @@
 #hero .product-price,
 #hero .product-add,
 #hero [role="radio"] {
-  height: 40px !important;
-  border: 0 !important;
+  height: 36px !important;
+  border: 1px solid #000 !important;
   border-radius: 100px !important;
   background: #fff !important;
   color: #1a1a1a !important;
@@ -27,20 +27,20 @@
   -webkit-backdrop-filter: none !important;
   transition: background-color .2s ease, color .2s ease !important;
 }
-#hero button[aria-label="Shuffle"] { padding: 10px 18px !important; gap: 12px !important; }
+#hero button[aria-label="Shuffle"] { padding: 8px 12px !important; gap: 8px !important; }
 #hero button[aria-label="Shuffle"] > span { width: 18px !important; height: 18px !important; background: transparent !important; color: inherit !important; }
-#hero .outfit-add { padding: 10px 18px !important; white-space: nowrap; cursor: pointer; }
-#hero .product-price { display: inline-flex; align-items: center; padding: 10px 14px; font-variant-numeric: tabular-nums; }
-#hero .product-add { display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 10px; cursor: pointer; }
+#hero .outfit-add { padding: 8px 12px !important; white-space: nowrap; cursor: pointer; }
+#hero .product-price { border: 0 !important; display: inline-flex; align-items: center; padding: 8px 10px; font-variant-numeric: tabular-nums; }
+#hero .product-add { display: inline-flex; align-items: center; justify-content: center; width: 36px; padding: 8px; cursor: pointer; }
 #hero .product-add:hover { background: #f1f1f1 !important; }
-#hero [role="radiogroup"] { height: 40px !important; padding: 0 !important; gap: 6px; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#hero [role="radiogroup"] { height: 36px !important; padding: 0 !important; gap: 6px; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 #hero [role="radiogroup"] > span { display: none; }
-#hero [role="radio"] { padding: 10px 18px !important; min-width: auto !important; }
+#hero [role="radio"] { padding: 8px 12px !important; min-width: auto !important; }
 #hero [role="radio"][aria-checked="true"] { background: #080a10 !important; color: #fff !important; }
 #hero button[aria-label="Shuffle"]:hover,
 #hero .outfit-add:hover,
 #hero [role="radio"][aria-checked="false"]:hover { background: #f1f1f1 !important; }
-.navigation-actions > button[aria-haspopup="dialog"] { height: 40px !important; padding: 10px 18px !important; gap: 6px !important; border-radius: 100px !important; background: #fff !important; color: #1a1a1a !important; font-family: "Inter", sans-serif !important; font-size: 16px !important; font-weight: 400 !important; box-shadow: 0 1px 2px #0000000d; }
+.navigation-actions > button[aria-haspopup="dialog"] { height: 36px !important; padding: 8px 12px !important; gap: 6px !important; border-radius: 100px !important; background: #fff !important; color: #1a1a1a !important; font-family: "Inter", sans-serif !important; font-size: 16px !important; font-weight: 400 !important; box-shadow: 0 1px 2px #0000000d; }
 .navigation-actions > button[aria-haspopup="dialog"] > span { min-width: auto !important; height: auto !important; padding: 0 !important; background: transparent !important; color: inherit !important; font-size: inherit !important; }
 
 
@@ -302,3 +302,7 @@ a:focus-visible {
   #hero .product-add { height: 32px !important; width: 32px; padding: 7px; }
   #hero .product-add svg { width: 16px; height: 16px; }
 }
+
+/* Black outlines for navigation buttons. */
+.navigation-actions > button,
+.navigation-actions > .icon-button { border: 1px solid #000 !important; }
