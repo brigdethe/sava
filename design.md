@@ -12,8 +12,8 @@ Status: approved baseline; experimentation is closed. Apply these conventions to
 ## Color and background
 
 - Use one constant hero background; never cycle colors with the outfit.
-- Current source configuration: pale green `#def7c5` in `src/App.jsx`.
-- Controls: white `#fff`; text `#1a1a1a`; button outlines black `#000`.
+- The outfit builder uses a constant white background (`#FFFFFF`). The editorial hero uses its original photographic backgrounds.
+- Controls: white `#fff`; text `#1a1a1a`; buttons have no outlines.
 - Selected Women/Men option: near-black `#080a10` with white text.
 - Hover fill: subtle gray `#f1f1f1`.
 - Background lettering is black and always spells **SavaKlodin**. It is atmospheric, deliberately difficult to read.
@@ -30,7 +30,7 @@ Status: approved baseline; experimentation is closed. Apply these conventions to
 ## Buttons and price tags
 
 - Use the compact white ECOM-inspired pill style.
-- Button border: `1px solid #000`; radius: `100px`.
+- Button border: none; radius: `100px`.
 - The reduced-radius experiment was rejected. Preserve rounded pills.
 - Standard hero control height: `36px`; text-button padding: `8px 12px`.
 - Standard cart-icon control: `36px` square, `8px` padding.
@@ -88,3 +88,16 @@ Status: approved baseline; experimentation is closed. Apply these conventions to
 
 - Make focused changes and brief, relevant checks. Avoid long unsolicited verification passes.
 - Preserve this baseline unless a new request overrides it; update this document when a design decision changes.
+
+## Editorial landing hero
+
+- The ECOM photographic hero precedes the outfit builder. Preserve all three original headings, descriptions, background images, and matching Popular product cards.
+- Use local Satoshi/Inter fonts and SavaKlodin navigation. All six image assets are stored in `public/assets/ecom`.
+- Hero height is 96% of the viewport on all screen sizes (`96vh` / `96svh`). Round only the bottom corners with a 32px radius. No minimum height that exceeds the viewport.
+- Slides advance every 10 seconds, crossfading over 400ms with `cubic-bezier(.44,0,.56,1)`. Initial text reveal begins after the Sava preloader finishes.
+- Retain centered progress indicators, manual slide selection, and swipe/keyboard navigation. Reduced-motion mode disables automatic rotation.
+- Headline size: 80px desktop, 64px tablet, 44px mobile. Supporting text: 24px desktop, 16px mobile.
+- Desktop content max-width is 1360px with `80px 50px 40px` padding; mobile padding is `60px 20px 24px`.
+- Popular product cards sit at bottom right on desktop and are hidden on mobile, matching the reference.
+- Shop Now and product-card links lead locally to `#outfits`. The editorial hero uses `#hero`; the outfit builder uses `#outfits`.
+- Implement with React/CSS only. Do not import or run Framer code.

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import EditorialHero from "./components/EditorialHero.jsx";
 import OutfitHero from "./components/OutfitHero.jsx";
 import { BagButton } from "./components/Bag.jsx";
 import Preloader from "./components/Preloader.jsx";
 import { outfitHeroProps } from "./data/hero.js";
 
 const links = [
-  ["Shop", "/shop"],
-  ["New in", "/new-in"],
-  ["Looks", "/looks"],
+  ["Shop", "#outfits"],
+  ["New in", "#hero"],
+  ["Looks", "#outfits"],
 ];
 
 function Navigation() {
@@ -47,7 +48,7 @@ function Navigation() {
           </a>
           <div className="desktop-links">
             {links.map(([label, path]) => (
-              <a key={path} href="#hero">
+              <a key={label} href={path}>
                 {label}
               </a>
             ))}
@@ -92,7 +93,7 @@ function Navigation() {
         >
           <div className="mobile-links">
             {links.map(([label, path]) => (
-              <a key={path} href="#hero" onClick={() => setMenuOpen(false)}>
+              <a key={label} href={path} onClick={() => setMenuOpen(false)}>
                 {label}
               </a>
             ))}
@@ -104,15 +105,14 @@ function Navigation() {
 }
 
 export default function App() {
+  const [introDone, setIntroDone] = useState(false);
   return (
     <>
-      <Preloader brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />
+      <Preloader onComplete={() => setIntroDone(true)} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />
       <Navigation />
       <main>
-        <h1 className="visually-hidden">
-          Scoop — a playful fashion showcase in gelato colours
-        </h1>
-        <section id="hero" className="hero-stage" aria-label="Mix an outfit">
+        <EditorialHero ready={introDone} />
+        <section id="outfits" className="hero-stage" aria-label="Mix an outfit">
           <OutfitHero backgroundColor="#def7c5" />
         </section>
       </main>

@@ -1,6 +1,6 @@
 # Sava
 
-A local, code-editable port of the **hero section only** from SevenDesign's [Scoop template](https://www.framer.com/marketplace/templates/scoop/).
+A local, code-editable port of the **hero section** from SevenDesign's [Scoop template](https://www.framer.com/marketplace/templates/scoop/).
 
 ## Run
 
@@ -33,3 +33,7 @@ Open http://127.0.0.1:5175. For a production build, run `npm run build`; `npm ru
 - Design experimentation is complete; this version is the saved baseline.
 
 Credits, font licenses and the asset manifest are documented in [docs/asset-credits.md](docs/asset-credits.md).
+
+## Editorial hero
+
+The landing page now opens with a local recreation of the ECOM template's three-slide photographic hero. Its original copy and six images are retained with local Sava fonts. Shop Now leads to the existing outfit builder below. The four-block preloader and Sava navigation remain. The new hero fills 96% of the viewport on all screens and has rounded bottom corners. See `design.md` for current conventions.
