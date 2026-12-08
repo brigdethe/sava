@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 
-export default function SeasonalCrop(){
+export default function SeasonalCrop({variant='crop'}){
+ const garment=variant==='polo'?'polo shirt':'crop top';
  const host=useRef(null),[status,setStatus]=useState('loading');
  useEffect(()=>{
   const element=host.current;
@@ -21,7 +22,7 @@ export default function SeasonalCrop(){
    if(loading)return;loading=true;
    try{
     const [{createCropRenderer},{SpinController}]=await Promise.all([import('../lib/garments/CropRenderer.js'),import('../lib/garments/spin.js')]);
-    const instance=await createCropRenderer();if(disposed){instance.dispose();return;}
+    const instance=await createCropRenderer(variant);if(disposed){instance.dispose();return;}
     viewer=instance;element.appendChild(viewer.canvas);viewer.canvas.className='seasonal-crop-canvas';viewer.canvas.setAttribute('aria-hidden','true');
     spin=new SpinController(viewer.canvas,{sensitivity:.0085,friction:2.2,smoothing:14,maxSpeed:14});spin.target=spin.angle=-.35;
     viewer.canvas.addEventListener('pointerdown',wake);window.addEventListener('pointermove',move);window.addEventListener('pointerup',wake);element.addEventListener('keydown',keyboard);
@@ -36,6 +37,6 @@ export default function SeasonalCrop(){
    if(spin){spin.el.removeEventListener('pointerdown',spin.onDown);window.removeEventListener('pointermove',spin.onMove);window.removeEventListener('pointerup',spin.onUp);window.removeEventListener('pointercancel',spin.onUp);window.removeEventListener('blur',spin.onUp);spin.el.removeEventListener('lostpointercapture',spin.onUp);}
    if(viewer){viewer.canvas.removeEventListener('pointerdown',wake);viewer.canvas.remove();viewer.dispose();}
   };
- },[]);
- return <div className="seasonal-crop" aria-label="Interactive crop top"><div ref={host} className="seasonal-crop-stage" tabIndex={0} role="img" aria-label="3D crop top. Drag or use left and right arrow keys to turn." data-state={status}/><div className="seasonal-crop-caption"><span>{status==='loading'?'Loading crop top…':status==='error'?'Crop top unavailable':'Drag to turn'}</span><a href="/assets/models/shirt-move/license.txt" target="_blank" rel="noreferrer">Polo Shirt · muizgian · CC BY 4.0 · adapted</a></div></div>;
+ },[variant]);
+ return <div className="seasonal-crop" aria-label={`Interactive ${garment}`}><div ref={host} className="seasonal-crop-stage" tabIndex={0} role="img" aria-label={`3D ${garment}. Drag or use left and right arrow keys to turn.`} data-state={status}/><div className="seasonal-crop-caption"><span>{status==='loading'?`Loading ${garment}…`:status==='error'?`${garment} unavailable`:'Drag to turn'}</span><a href="/assets/models/shirt-move/license.txt" target="_blank" rel="noreferrer">Polo Shirt · muizgian · CC BY 4.0 · adapted</a></div></div>;
 }

@@ -6,7 +6,7 @@ export function SeasonalDrop() {
   return <section id="seasonal" className="seasonal-section" aria-labelledby="seasonal-title">
     <h2 id="seasonal-title" className="seasonal-section-title">Seasonal Drops</h2>
     <div className="seasonal-layout seasonal-image-only">
-      <div className="seasonal-feature"><img src="https://ik.imagekit.io/fqsfbn5ad/final/sava-women-cream-editorial.webp?updatedAt=1796623609043" alt="Seasonal collection" loading="lazy" /><div className="seasonal-feature-copy"><h2>Seasonal<br className="seasonal-title-break" /> Drop</h2><a className="shop-button" href="#shop">Shop Now</a></div></div>
+      <div className="seasonal-feature seasonal-polo"><SeasonalCrop variant="polo"/><div className="seasonal-feature-copy"><h2>Seasonal<br className="seasonal-title-break" /> Drop</h2><a className="shop-button" href="#shop">Shop Now</a></div></div>
       <SeasonalCrop />
     </div>
   </section>;

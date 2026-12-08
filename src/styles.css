@@ -2015,4 +2015,9 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 @media(max-width:809px){.seasonal-crop{height:430px}.seasonal-crop-stage{inset:5% 0 15%}.seasonal-crop-caption{bottom:4%}}
 
 .seasonal-crop-stage{inset:16% 12.4% 20%}
+.seasonal-polo>.seasonal-crop{height:100%}
+.seasonal-polo .seasonal-feature-copy{position:absolute;top:0;left:0;pointer-events:none}
+.seasonal-polo .seasonal-feature-copy h2{color:#111}
+.seasonal-polo .seasonal-feature-copy a{pointer-events:auto}
+.seasonal-polo .seasonal-crop-stage{inset:24% 10% 14%}
 @media(max-width:809px){.seasonal-crop-stage{inset:13% 10% 23%}}

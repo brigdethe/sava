@@ -10,24 +10,29 @@ import {packBoneIndices,instanceGeometry,updateRigWorld} from './cropResources.j
 
 // Local clone of shirt move/master, 487c85e. No viewer globals or second scroll path.
 let modelPromise;
+const preparedModels=new Map();
 function baked(mesh){mesh.updateWorldMatrix(true,false);const g=mesh.geometry.clone();for(const name of ['position','normal','uv','color']){const a=g.attributes[name];if(!a)continue;const data=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let k=0;k<a.itemSize;k++)data[i*a.itemSize+k]=a.getComponent(i,k);g.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize));}g.applyMatrix4(mesh.matrixWorld);return g;}
-function source(){return modelPromise??=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/models/shirt-move/polo.glb').then(gltf=>{
+function source(variant='crop'){
+ if(preparedModels.has(variant))return preparedModels.get(variant);
+ const promise=(modelPromise??=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/models/shirt-move/polo.glb').catch(error=>{modelPromise=null;throw error;})).then(gltf=>{
  const geoms={};gltf.scene.traverse(o=>{if(o.isMesh)geoms[o.name]={geo:baked(o),mat:o.material};});
  const extras=Object.entries(geoms).filter(([k])=>k!=='body').map(([,v])=>v.geo.attributes.position.array);
- const crop=makeCropTop(geoms,measureShirt(geoms.body.geo.attributes.position.array,extras));
+ const measure=measureShirt(geoms.body.geo.attributes.position.array,extras);
+ const crop=variant==='polo'?{geoms,measure}:makeCropTop(geoms,measure);
  const rig=buildRig(crop.measure,{sleeveBones:5,hemChains:8,hemBones:3});
  for(const {geo} of Object.values(crop.geoms)){compactGeometry(geo);rig.skinGeometry(geo);packBoneIndices(geo);}
  rig.skeleton.dispose();
- for(const {geo} of Object.values(geoms))geo.dispose();
- gltf.scene.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
+ if(variant!=='polo')for(const {geo} of Object.values(geoms))geo.dispose();
  return crop;
-}).catch(e=>{modelPromise=null;throw e;});}
+ }).catch(error=>{preparedModels.delete(variant);throw error;});
+ preparedModels.set(variant,promise);return promise;
+}
 const clamp=(x,m)=>m*Math.tanh(x/m);
 // Warm the same cached geometry used by the viewer, without creating a WebGL
 // context or starting physics while the opening animation is on screen.
-export function preloadCrop(){return source();}
-export async function createCropRenderer(){
- const crop=await source(),measure=crop.measure;
+export function preloadCrop(){return Promise.all([source('crop'),source('polo')]);}
+export async function createCropRenderer(variant='crop'){
+ const crop=await source(variant),measure=crop.measure;
  const canvas=document.createElement('canvas'),renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.92;
  const scene=new THREE.Scene(),pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.42;pmrem.dispose();room.dispose();
