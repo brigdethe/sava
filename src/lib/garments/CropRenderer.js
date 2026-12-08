@@ -6,6 +6,7 @@ import {measureShirt,buildRig} from './rig.js';
 import {makeCropTop} from './crop.js';
 import {SpringSystem} from './springs.js';
 import {compactGeometry} from './compactGeometry.js';
+import {packBoneIndices,instanceGeometry,updateRigWorld} from './cropResources.js';
 
 // Local clone of shirt move/master, 487c85e. No viewer globals or second scroll path.
 let modelPromise;
@@ -15,7 +16,7 @@ function source(){return modelPromise??=new GLTFLoader().setMeshoptDecoder(Mesho
  const extras=Object.entries(geoms).filter(([k])=>k!=='body').map(([,v])=>v.geo.attributes.position.array);
  const crop=makeCropTop(geoms,measureShirt(geoms.body.geo.attributes.position.array,extras));
  const rig=buildRig(crop.measure,{sleeveBones:5,hemChains:8,hemBones:3});
- for(const {geo} of Object.values(crop.geoms)){compactGeometry(geo);rig.skinGeometry(geo);}
+ for(const {geo} of Object.values(crop.geoms)){compactGeometry(geo);rig.skinGeometry(geo);packBoneIndices(geo);}
  rig.skeleton.dispose();
  for(const {geo} of Object.values(geoms))geo.dispose();
  gltf.scene.traverse(o=>{if(o.isMesh)o.geometry.dispose();});
@@ -33,7 +34,7 @@ export async function createCropRenderer(){
  const resources=[],textures=new Map();
  const texture=src=>{if(!src)return null;if(!textures.has(src)){const copy=src.clone();copy.needsUpdate=true;textures.set(src,copy);}return textures.get(src);};
  for(const [name,{geo:prepared,mat:src}] of Object.entries(crop.geoms)){
-  const geo=prepared.clone();
+  const geo=instanceGeometry(prepared);
   const mat=new THREE.MeshPhysicalMaterial({normalMap:texture(src.normalMap),map:name==='buttons'?texture(src.map):null,color:name==='buttons'?src.color:0xe8e7e3,roughness:Math.max(.75,src.roughness),metalness:0,sheen:name==='buttons'?0:.6,sheenColor:0xffffff,sheenRoughness:.75,side:THREE.DoubleSide,vertexColors:!!geo.attributes.color});
   if(mat.normalMap)mat.normalScale.set(.5,.5);
   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb *= 0.55;');};
@@ -51,7 +52,7 @@ export async function createCropRenderer(){
    const vx=lastX===null?0:(x-lastX)/dt,vy=lastY===null?0:(y-lastY)/dt;lastX=x;lastY=y;
    if(Math.abs(vx)+Math.abs(vy)>1||Math.abs(rotation-yaw)>.002)settleUntil=time+1600;
    const goal=rotation+clamp(vx*.001,.8),liftGoal=clamp(Math.max(0,vy)/Math.max(innerHeight,1)*.3,.6);
-   acc+=dt;while(acc>=1/120){const h=1/120;yaw+=(goal-yaw)*(1-Math.exp(-h/.12));const velocity=(yaw-previousInput)/h,drive=(velocity-inputVel)/h;previousInput=yaw;inputVel=velocity;const w=2*Math.PI*1.2;swayVel+=(-w*w*sway-2*.28*w*swayVel-.8*drive)*h;sway=clamp(sway+swayVel*h,.45);const body=yaw+sway;band(bands.belly,body,.55,1.3,h);band(bands.waist,body+bands.belly.x,.22,1.1,h);band(bands.collar,body,.75,1.8,h);const wl=2*Math.PI*1.6;liftVel+=(-wl*wl*(lift-liftGoal)-2*.35*wl*liftVel)*h;lift+=liftVel*h;springs.lift=lift;pivot.rotation.y=body;rig.belly.rotation.y=bands.belly.x;rig.waist.rotation.y=bands.waist.x;rig.collar.rotation.y=bands.collar.x;pivot.updateMatrixWorld(true);springs.step(h);acc-=h;}
+   acc+=dt;while(acc>=1/120){const h=1/120;yaw+=(goal-yaw)*(1-Math.exp(-h/.12));const velocity=(yaw-previousInput)/h,drive=(velocity-inputVel)/h;previousInput=yaw;inputVel=velocity;const w=2*Math.PI*1.2;swayVel+=(-w*w*sway-2*.28*w*swayVel-.8*drive)*h;sway=clamp(sway+swayVel*h,.45);const body=yaw+sway;band(bands.belly,body,.55,1.3,h);band(bands.waist,body+bands.belly.x,.22,1.1,h);band(bands.collar,body,.75,1.8,h);const wl=2*Math.PI*1.6;liftVel+=(-wl*wl*(lift-liftGoal)-2*.35*wl*liftVel)*h;lift+=liftVel*h;springs.lift=lift;pivot.rotation.y=body;rig.belly.rotation.y=bands.belly.x;rig.waist.rotation.y=bands.waist.x;rig.collar.rotation.y=bands.collar.x;updateRigWorld(pivot,rig);springs.step(h);acc-=h;}
    if(width!==oldW||height!==oldH){oldW=width;oldH=height;renderer.setSize(width,height,false);camera.aspect=width/height;const fitHeight=Math.max(measure.H*1.18,(measure.left.cuff.distanceTo(measure.right.cuff)+.15)/camera.aspect);camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(fitHeight/2/camera.position.z));camera.updateProjectionMatrix();}
    renderer.render(scene,camera);return time<settleUntil;
   },
