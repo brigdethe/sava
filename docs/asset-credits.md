@@ -61,3 +61,7 @@ License: https://www.pexels.com/license/ . Saved only; no page replacements.
 ## Seasonal crop top
 
 [Polo Shirt](https://sketchfab.com/3d-models/polo-shirt-e3bf919adaf345348921b0671043340b) by [muizgian](https://sketchfab.com/muizgian), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted with procedural crop geometry, optimization, rigging and spring motion from Bright's isolated shirt move/master clone at commit 487c85e. Local license: public/assets/models/shirt-move/license.txt.
+
+## Marquee typeface
+Anton by Vernon Adams, served locally as anton-latin.woff2 under the SIL Open Font License. License: public/fonts/anton-OFL.txt. Source: https://fonts.google.com/specimen/Anton
+

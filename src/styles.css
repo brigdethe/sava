@@ -2020,4 +2020,16 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 .seasonal-polo .seasonal-feature-copy h2{color:#111}
 .seasonal-polo .seasonal-feature-copy a{pointer-events:auto}
 .seasonal-polo .seasonal-crop-stage{inset:24% 10% 14%}
+
+/* Two printed ribbons: duplicated halves meet at the exact loop boundary. */
+.statement-marquee{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(16px,2.5vw,40px);margin-block:12px 0}
+.statement-marquee-band{position:relative;z-index:1;width:104%;margin-left:-2%;overflow:hidden;background:#f50507;color:#fff;transform:rotate(-1deg);font:400 clamp(68px,9vw,160px)/1.45 "Sava Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+.statement-marquee-band.is-reversed{z-index:0;margin-top:clamp(-36px,-2.5vw,-12px);background:#ffd400;color:#f50507;transform:rotate(1deg)}
+.statement-marquee-track{display:flex;width:max-content;animation:sava-ribbon-scroll 60s linear infinite;animation-play-state:paused}
+.statement-marquee-group{display:flex;flex-shrink:0;align-items:center;gap:clamp(24px,3vw,48px);padding-right:clamp(24px,3vw,48px)}
+.statement-marquee-group>span{white-space:nowrap}
+.statement-marquee-band.is-reversed .statement-marquee-track{animation-direction:reverse}
+.statement-marquee[data-running="true"] .statement-marquee-track{animation-play-state:running}
+@keyframes sava-ribbon-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.statement-marquee[data-running="true"] .statement-marquee-track{animation-play-state:paused}}
 @media(max-width:809px){.seasonal-crop-stage{inset:13% 10% 23%}}

@@ -1,4 +1,5 @@
 import EditorialThread from "./components/EditorialThread.jsx";
+import StatementMarquee from "./components/StatementMarquee.jsx";
 import WishlistPage from "./components/WishlistPage.jsx";
 import { installNavigation } from "./lib/navigation.js";
 import CartPage from "./components/CartPage.jsx";
@@ -133,6 +134,7 @@ export default function App() {
       <CapsuleMenu />
       {isWishlist ? <WishlistPage /> : isCart ? <CartPage /> : isShop ? <ShopPage key={route} /> : <main className="landing-main">
         <EditorialHero ready={introDone} />
+        <StatementMarquee />
         <BrandStatement />
         <SeasonalDrop />
         <AccessoriesBanner />
