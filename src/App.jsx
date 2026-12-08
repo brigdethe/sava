@@ -116,6 +116,12 @@ function Navigation() {
 
 export default function App() {
   const [introDone, setIntroDone] = useState(() => { try { return sessionStorage.getItem("sava-intro-done") === "1"; } catch { return false; } });
+  useEffect(() => {
+    if (introDone) return;
+    import("./lib/garments/CropRenderer.js")
+      .then(({preloadCrop}) => preloadCrop())
+      .catch(error => console.warn("Crop top preload failed; the viewer will retry when visible.", error));
+  }, [introDone]);
   const [route, setRoute] = useState(location.hash);
   useEffect(() => installNavigation(setRoute), []);
   const isShop = route.startsWith("#shop");

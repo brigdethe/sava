@@ -23,6 +23,9 @@ function source(){return modelPromise??=new GLTFLoader().setMeshoptDecoder(Mesho
  return crop;
 }).catch(e=>{modelPromise=null;throw e;});}
 const clamp=(x,m)=>m*Math.tanh(x/m);
+// Warm the same cached geometry used by the viewer, without creating a WebGL
+// context or starting physics while the opening animation is on screen.
+export function preloadCrop(){return source();}
 export async function createCropRenderer(){
  const crop=await source(),measure=crop.measure;
  const canvas=document.createElement('canvas'),renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
