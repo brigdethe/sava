@@ -1,13 +1,23 @@
+import EditorialThread from "./components/EditorialThread.jsx";
+import WishlistPage from "./components/WishlistPage.jsx";
+import { installNavigation } from "./lib/navigation.js";
+import CartPage from "./components/CartPage.jsx";
+import ShopPage from "./components/ShopPage.jsx";
+import { RulerCarousel } from "./components/ui/ruler-carousel.jsx";
+import CapsuleMenu from "./components/CapsuleMenu.jsx";
+import BrandStatement from "./components/BrandStatement.jsx";
+import Footer from "./components/Footer.jsx";
+import AccessoriesBanner from "./components/AccessoriesBanner.jsx";
 import { useEffect, useRef, useState } from "react";
+import { SeasonalDrop, ShopCategories } from "./components/ShopSections.jsx";
 import EditorialHero from "./components/EditorialHero.jsx";
-import OutfitHero from "./components/OutfitHero.jsx";
 import { BagButton } from "./components/Bag.jsx";
 import Preloader from "./components/Preloader.jsx";
 import { outfitHeroProps } from "./data/hero.js";
 
 const links = [
-  ["Shop", "#outfits"],
-  ["New in", "#hero"],
+  ["Shop", "#categories"],
+  ["New in", "#seasonal"],
   ["Looks", "#outfits"],
 ];
 
@@ -105,17 +115,32 @@ function Navigation() {
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(() => { try { return sessionStorage.getItem("sava-intro-done") === "1"; } catch { return false; } });
+  const [route, setRoute] = useState(location.hash);
+  useEffect(() => installNavigation(setRoute), []);
+  const isShop = route.startsWith("#shop");
+  const isCart = route === "#cart";
+  const isWishlist = route === "#wishlist";
   return (
     <>
-      <Preloader onComplete={() => setIntroDone(true)} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />
-      <Navigation />
-      <main>
+      {!introDone && <Preloader onComplete={() => { setIntroDone(true); try { sessionStorage.setItem("sava-intro-done", "1"); } catch {} }} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />}
+      <CapsuleMenu />
+      {isWishlist ? <WishlistPage /> : isCart ? <CartPage /> : isShop ? <ShopPage key={route} /> : <main className="landing-main">
         <EditorialHero ready={introDone} />
-        <section id="outfits" className="hero-stage" aria-label="Mix an outfit">
-          <OutfitHero backgroundColor="#def7c5" />
-        </section>
-      </main>
+        <BrandStatement />
+        <SeasonalDrop />
+        <AccessoriesBanner />
+        <ShopCategories />
+        <RulerCarousel />
+        <EditorialThread />
+      </main>}
+      {!isCart && !isWishlist && <Footer />}
     </>
   );
 }
+
+
+
+
+
+

@@ -37,3 +37,7 @@ Credits, font licenses and the asset manifest are documented in [docs/asset-cred
 ## Editorial hero
 
 The landing page now opens with a local recreation of the ECOM template's three-slide photographic hero. Its original copy and six images are retained with local Sava fonts. Shop Now leads to the existing outfit builder below. The four-block preloader and Sava navigation remain. The new hero fills 96% of the viewport on all screens and has rounded bottom corners. See `design.md` for current conventions.
+
+## Shop sections
+
+Page order: editorial hero, Seasonal Drop, outfit swap, Shop by Categories. The new sections use local ECOM assets and Sava typography. Product swatches and hover images work locally; product previews add selected colors to the existing browser-local cart, and favorites persist in local storage. Category links choose the Men/Women outfit audience or jump to the seasonal kids products. AI model candidates remain saved separately and are not used by these sections.

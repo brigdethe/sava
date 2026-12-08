@@ -1,3 +1,4 @@
+import { ShoppingBag } from "lucide-react";
 // Adapted from SevenDesign's Scoop Bag component. See docs/asset-credits.md.
 import {
   jsx as _jsx,
@@ -32,7 +33,7 @@ function normalizeItem(item, quantity) {
     qty,
   };
 }
-function readBag() {
+export function readBag() {
   try {
     const records = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (!Array.isArray(records)) return [];
@@ -49,7 +50,7 @@ function readBag() {
     return [];
   }
 }
-function writeBag(items) {
+export function writeBag(items) {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
   } catch {}
@@ -67,7 +68,7 @@ export function addToBag(list, open = true, opener) {
   writeBag(items);
   if (open) window.dispatchEvent(new CustomEvent(OPEN, { detail: { opener } }));
 }
-function useBag() {
+export function useBag() {
   const [items, setItems] = useState([]);
   useEffect(() => {
     const sync = () => setItems(readBag());
@@ -90,7 +91,7 @@ const money = (c, v) => {
     return c + v;
   }
 };
-const fam = (f) => `"${(f || "Inter").replace(/"/g, "")}", Inter, sans-serif`;
+const fam = (f) => `"${(f || "Satoshi").replace(/"/g, "")}", Satoshi, sans-serif`;
 export function BagButton(props) {
   const {
     label = "Bag",
@@ -656,7 +657,7 @@ export function BagButton(props) {
           ...style,
         },
         children: [
-          label,
+          props.iconOnly ? _jsx(ShoppingBag, { size: 22, "aria-hidden": true }) : label,
           _jsx("span", {
             style: {
               minWidth: 32,
@@ -683,3 +684,4 @@ export function BagButton(props) {
   });
 }
 BagButton.displayName = "Bag Button";
+

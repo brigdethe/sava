@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const slides = [
-  { title: "Style in Motion", description: "New-season pieces made for everyday confidence.", image: "style-in-motion", position: "center center", brightness: .9, category: "Popular T-shirts", thumbnail: "t-shirts" },
-  { title: "Made to Stand Out", description: "Modern layers made for days that keep moving.", image: "slide-two", position: "35.1% 9.1%", brightness: .85, category: "Popular Jackets", thumbnail: "jackets" },
-  { title: "The Style Reset", description: "Clean silhouettes, soft textures, standout ease.", image: "style-reset", position: "54.7% 15.3%", brightness: .85, category: "Popular Pants", thumbnail: "pants" },
+  { title: "Style in Motion", description: "New-season pieces made for everyday confidence.", image: "style-in-motion", imageUrl: "https://ik.imagekit.io/fqsfbn5ad/final/sava-pexels-20668096.webp", position: "center center", brightness: .9, category: "Popular T-shirts", thumbnail: "t-shirts" },
+  { title: "Made to Stand Out", description: "Modern layers made for days that keep moving.", image: "slide-two", imageUrl: "https://ik.imagekit.io/fqsfbn5ad/final/sava-neutral-boutique-display.webp", position: "center center", brightness: .85, category: "Popular Jackets", thumbnail: "jackets" },
+  { title: "The Style Reset", description: "Clean silhouettes, soft textures, standout ease.", image: "style-reset", imageUrl: "https://ik.imagekit.io/fqsfbn5ad/final/sava-mannequin-dress-display.webp?updatedAt=1796623609203", position: "center top", brightness: .85, category: "Popular Pants", thumbnail: "pants" },
 ];
 const DURATION = 10000;
 
@@ -47,7 +47,7 @@ export default function EditorialHero({ ready = true }) {
     onPointerCancel={() => { pointer.current = null; }}
     onKeyDown={event => { if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); select(active + (event.key === "ArrowRight" ? 1 : -1)); } }}>
     <div className="editorial-images" aria-hidden="true">{slides.map((slide, index) =>
-      <img key={slide.image} className={`editorial-image${index === active ? " is-active" : ""}`} src={`/assets/ecom/${slide.image}.png`} alt="" fetchPriority={index === 0 ? "high" : "auto"} draggable="false" style={{ objectPosition: slide.position, filter: `brightness(${slide.brightness})` }} />
+      <img key={slide.image} className={`editorial-image${index === active ? " is-active" : ""}`} src={slide.imageUrl || `/assets/ecom/${slide.image}.png`} alt="" fetchpriority={index === 0 ? "high" : "auto"} draggable="false" style={{ objectPosition: slide.position, filter: `brightness(${slide.brightness})` }} />
     )}</div>
     <div className="editorial-content">
       <div key={`${active}-${ready}`} className="editorial-copy" role="group" aria-roledescription="slide" aria-label={`${active + 1} of ${slides.length}`}>
@@ -68,3 +68,9 @@ export default function EditorialHero({ ready = true }) {
     </a>
   </section>;
 }
+
+
+
+
+
+

@@ -101,7 +101,7 @@ export const outfitHeroProps = {
   ctaLink: "#hero",
   currency: "₵",
   curve: 1,
-  flavourFont: "Clash Display",
+  flavourFont: "Satoshi",
   flavours: [
     { color: "rgb(213, 229, 190)", id: "default-item-0", name: "Pistachio" },
     { color: "rgb(246, 201, 207)", id: "default-item-1", name: "Strawberry" },

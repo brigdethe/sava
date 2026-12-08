@@ -1,3 +1,4 @@
+import { ShoppingBag } from "lucide-react";
 // Adapted from SevenDesign’s Scoop template for Framer.
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -79,7 +80,7 @@ const fontCss = (f, fallback, weight) => {
   const y0 = top + (H - top - bottom - U) / 2;
   const s = clamp(p.spacing ?? 1, 0.6, 1.8);
   if (row === "tops") {
-    const h = U * 0.42;
+    const h = U * (p.footerMode ? 0.46 : 0.42);
     const w = Math.min(h * 0.92, W * (narrow ? 0.46 * mobileScale : 0.3));
     return {
       cy: y0 + h / 2,
@@ -90,10 +91,10 @@ const fontCss = (f, fallback, weight) => {
     };
   }
   if (row === "bottoms") {
-    const h = U * 0.47;
+    const h = U * (p.footerMode ? 0.54 : 0.47);
     const w = Math.min(h * 0.7, W * (narrow ? 0.36 * mobileScale : 0.26));
     return {
-      cy: y0 + U * 0.385 + h / 2,
+      cy: y0 + U * (p.footerMode ? 0.43 : 0.385) + h / 2,
       w,
       h,
       step: w * (narrow ? 1.16 / mobileScale : 1.4) * s,
@@ -165,6 +166,13 @@ const fontCss = (f, fallback, weight) => {
   const [gender, setGender] = useState(
     props.genderDefault === "men" ? "men" : "women",
   );
+  useEffect(() => {
+    const chooseAudience = event => {
+      if (event.detail === "men" || event.detail === "women") setGender(event.detail);
+    };
+    window.addEventListener("sava-outfit-audience", chooseAudience);
+    return () => window.removeEventListener("sava-outfit-audience", chooseAudience);
+  }, []);
   const genderRef = useRef(gender);
   genderRef.current = gender;
   const fitOk = (x) =>
@@ -622,7 +630,7 @@ const fontCss = (f, fallback, weight) => {
   };
   /* ---------- derived */ const fl =
     flavs[flav % flavs.length] || DEFAULT_FLAVOURS[0];
-  const bg = "#FFFFFF";
+  const bg = props.backgroundColor || "#def7c5";
   const total = ROWS.reduce((sum, r) => {
     const it = lists[r][sel[r]];
     return sum + (it && typeof it.price === "number" ? it.price : 0);
@@ -637,10 +645,10 @@ const fontCss = (f, fallback, weight) => {
       return currency + v;
     }
   };
-  const uiFont = fontCss(props.uiFont, "Inter, sans-serif");
+  const uiFont = fontCss(props.uiFont, "Satoshi, sans-serif");
   const flFont = fontCss(
     props.flavourFont,
-    "Inter, sans-serif",
+    "Satoshi, sans-serif",
     props.flavourWeight ?? 600,
   );
   const narrow = size.w < 640;
@@ -845,18 +853,12 @@ const fontCss = (f, fallback, weight) => {
                   typeof it?.price === "number" && _jsx("span", { className: "product-price", children: fmt(it.price) }),
                   _jsx("button", {
                     type: "button", className: "product-add",
-                    "aria-label": `Add ${it?.name || "item"} to cart`, disabled: !on,
+                    "aria-label": `Add ${it?.name || "item"} to bag`, disabled: !on,
                     onClick: (e) => {
                       if (!it || isStatic) return;
                       addToBag([{ name: it.name || "", price: typeof it.price === "number" ? it.price : 0, image: srcOf(it.image), size: "" }], true, e.currentTarget);
                     },
-                    children: _jsxs("svg", {
-                      width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
-                      children: [
-                        _jsx("path", { d: "M2 3h3l2.4 11.4A2 2 0 0 0 9.4 16H18a2 2 0 0 0 2-1.6L21.5 7H6" }),
-                        _jsx("circle", { cx: 10, cy: 20, r: 1 }), _jsx("circle", { cx: 18, cy: 20, r: 1 }),
-                      ],
-                    }),
+                    children: _jsx(ShoppingBag, { size: 18, "aria-hidden": true }),
                   }),
                 ],
               }),
@@ -879,11 +881,12 @@ const fontCss = (f, fallback, weight) => {
           },
           children: [
             /*#__PURE__*/ _jsxs("div", {
+              className: "outfit-bottom-controls",
               style: {
                 position: "absolute",
                 left: narrow ? 16 : 32,
                 right: narrow ? 16 : "auto",
-                bottom: narrow ? "calc(18px + env(safe-area-inset-bottom, 0px))" : 28,
+                bottom: narrow ? 20 : 28,
                 pointerEvents: "auto",
                 display: "flex", alignItems: "center", gap: 14,
                 justifyContent: narrow ? "space-between" : "flex-start",
@@ -1056,11 +1059,12 @@ const fontCss = (f, fallback, weight) => {
               ],
             }),
             /*#__PURE__*/ _jsxs("div", {
+              className: "outfit-summary",
               style: {
                 position: "absolute",
                 left: "50%",
                 top: Math.min(
-                  rowGeometry("shoes", size.w, size.h, props).cy + rowGeometry("shoes", size.w, size.h, props).h / 2 + 18,
+                  rowGeometry(lists.shoes.length ? "shoes" : "bottoms", size.w, size.h, props).cy + rowGeometry(lists.shoes.length ? "shoes" : "bottoms", size.w, size.h, props).h / 2 + 18,
                   size.h - (narrow ? 156 : 112),
                 ),
                 transform: "translateX(-50%)",
