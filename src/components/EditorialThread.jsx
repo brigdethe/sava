@@ -1,5 +1,6 @@
 import {threadProfile,loadThreadProfile} from "../lib/thread-profile.js";
 import {anchorThreadStart} from "../lib/thread-anchors.js";
+import {checkpointScroll,checkpointSpin,CHECKPOINT_SPIN_MS,CHECKPOINT_SETTLE_MS} from "../lib/thread-checkpoints.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export default function EditorialThread(){
  const [profile,setProfile]=useState(()=>threadProfile());
@@ -13,11 +14,12 @@ export default function EditorialThread(){
  const pathRef=useRef(null);
  const ref=useRef(null), [geometry,setGeometry]=useState(null);
  const modelRef=useRef(null),[modelReady,setModelReady]=useState(false);
+ const stopsRef=useRef({first:{started:null,done:false,angle:0},second:{started:null,done:false}});
  useEffect(()=>{
   let disposed=false,loading=false;
-  const anchor=ref.current.parentElement.querySelector('.statement-shirt-anchor');
-  const observer=new IntersectionObserver(async([entry])=>{
-   if(!entry.isIntersecting||loading)return;loading=true;observer.disconnect();
+  const main=ref.current.parentElement;
+  const observer=new IntersectionObserver(async entries=>{
+   if(!entries.some(entry=>entry.isIntersecting)||loading)return;loading=true;observer.disconnect();
    try{
     const [{createCropRenderer},{SpinController}]=await Promise.all([import('../lib/garments/CropRenderer.js'),import('../lib/garments/spin.js')]);
     const viewer=await createCropRenderer('crop');
@@ -27,7 +29,7 @@ export default function EditorialThread(){
     modelRef.current={viewer,spin};setModelReady(true);
    }catch(error){console.warn('Path crop top could not load.',error);}
   },{rootMargin:'180px'});
-  if(anchor)observer.observe(anchor);
+  main.querySelectorAll('.brand-statement,#seasonal').forEach(section=>observer.observe(section));
   return()=>{disposed=true;observer.disconnect();if(modelRef.current){modelRef.current.spin.dispose();modelRef.current.viewer.canvas.remove();modelRef.current.viewer.dispose();modelRef.current=null;}};
  },[]);
  useLayoutEffect(()=>{
@@ -94,6 +96,8 @@ export default function EditorialThread(){
   const model=modelRef.current;
   if(model)anchor.appendChild(model.viewer.canvas);
   const checkpoint=geometry.checkpoints[0].y;
+  const firstCheckpoint=geometry.checkpoints[3].y;
+  const stops=stopsRef.current;
   const waitingShirt=ref.current.querySelector(".thread-combo-stop>img");
   if(comboRef.current){
    const tag=comboRef.current,preferred=geometry.w<=809?12:18;
@@ -104,6 +108,15 @@ export default function EditorialThread(){
   if(!viewportRef.current||viewportRef.current.width!==innerWidth)viewportRef.current={width:innerWidth,height:innerHeight};
   const viewportHeight=viewportRef.current.height;
   const packDistance=Math.min(320,Math.max(180,viewportHeight*.4));
+  const dwellDistance=Math.min(200,Math.max(120,viewportHeight*.2));
+  const modelScale=geometry.w<=809?1.5:1;
+  const sizeModel=box=>{
+   const width=box.width*modelScale,height=box.height*modelScale;
+   model.viewer.canvas.style.width=`${width}px`;model.viewer.canvas.style.height=`${height}px`;
+   model.viewer.canvas.style.left=`${(box.width-width)/2}px`;model.viewer.canvas.style.top=`${(box.height-height)/2}px`;
+   const ratio=Math.min(devicePixelRatio||1,1.75);
+   return [Math.max(1,Math.round(width*ratio)),Math.max(1,Math.round(height*ratio))];
+  };
   if(!bagRef.current){bagRef.current=new Image();bagRef.current.src="/assets/final/sava-paper-bag-shirts.webp";}
   const bag=bagRef.current;
   const paint=(box,time)=>{
@@ -140,10 +153,9 @@ export default function EditorialThread(){
    if(media.matches){
     shirt.style.transform="";shirt.style.visibility=model?"hidden":"";canvas.style.display="none";
     if(model){
-     const box=anchor.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,1.75);
-     model.viewer.canvas.style.width=`${box.width}px`;model.viewer.canvas.style.height=`${box.height}px`;
+     const box=anchor.getBoundingClientRect(),[width,height]=sizeModel(box);
      model.viewer.canvas.style.transform='rotate(7deg)';model.viewer.canvas.style.opacity='1';model.viewer.canvas.style.pointerEvents='auto';
-     model.viewer.render(Math.max(1,Math.round(box.width*ratio)),Math.max(1,Math.round(box.height*ratio)),time,0,0,model.spin.target);
+     model.viewer.render(width,height,time,0,0,model.spin.target);
     }
     const position=viewportHeight*.55-main.getBoundingClientRect().top-geometry.top;
     if(comboRef.current)comboRef.current.dataset.active=String(position>=checkpoint);
@@ -152,11 +164,30 @@ export default function EditorialThread(){
    }
    canvas.style.display="block";
    const root=main.getBoundingClientRect(), box=anchor.getBoundingClientRect();
-   const target=Math.max(0,Math.min(checkpoint+packDistance,viewportHeight*.55-root.top-geometry.top));
+   const raw=viewportHeight*.55-root.top-geometry.top;
+   const requested=checkpointScroll(raw,firstCheckpoint,checkpoint,dwellDistance);
+   let target=Math.max(0,Math.min(checkpoint+packDistance,requested));
+   if(raw<firstCheckpoint-32){stops.first.started=null;stops.first.done=false;}
+   if(requested<checkpoint-32){stops.second.started=null;stops.second.done=false;}
+   if(!stops.first.done&&raw>=firstCheckpoint)target=Math.min(target,firstCheckpoint);
+   if(stops.first.done&&!stops.second.done&&requested>=checkpoint)target=Math.min(target,checkpoint);
    const elapsed=previousTime?Math.min(64,time-previousTime):16.67;
    previousTime=time;
    if(cursor===null)cursor=target;
    cursor+=(target-cursor)*(1-Math.exp(-elapsed/180));
+   let holding=false,scriptedSpin=false;
+   if(!stops.first.done&&raw>=firstCheckpoint&&Math.abs(cursor-firstCheckpoint)<.75&&model){
+    cursor=firstCheckpoint;holding=true;scriptedSpin=true;
+    if(stops.first.started===null){stops.first.started=time;stops.first.angle=model.spin.angle;}
+    const age=time-stops.first.started;
+    model.spin.angle=model.spin.target=stops.first.angle+checkpointSpin(age);model.spin.velocity=0;
+    if(age>=CHECKPOINT_SPIN_MS+CHECKPOINT_SETTLE_MS){stops.first.done=true;holding=false;}
+   }
+   if(stops.first.done&&!stops.second.done&&requested>=checkpoint&&Math.abs(cursor-checkpoint)<.75){
+    cursor=checkpoint;holding=true;
+    if(stops.second.started===null)stops.second.started=time;
+    if(time-stops.second.started>=CHECKPOINT_SETTLE_MS){stops.second.done=true;holding=false;}
+   }
    // Packing is controlled by scroll distance, never by a timer.
    pack=Math.max(0,Math.min(1,(cursor-checkpoint)/packDistance));
    // End the route at the combo stop; further scrolling only completes packing.
@@ -166,7 +197,7 @@ export default function EditorialThread(){
     waitingShirt.style.opacity=String(1-visiblePack);
     waitingShirt.style.transform=`translate(-50%,calc(-50% + ${visiblePack*20}px)) rotate(${-9+visiblePack*12}deg) scale(${1-visiblePack*.8})`;
    }
-   const active=target>=geometry.checkpoints[3].y;
+   const active=cursor>=firstCheckpoint-.75&&raw>=firstCheckpoint;
    if(discountRef.current)discountRef.current.dataset.active=String(active);
    if(comboRef.current)comboRef.current.dataset.active=String(cursor>=geometry.checkpoints[0].y);
    const moving=Math.abs(target-cursor)>.1;
@@ -190,17 +221,16 @@ export default function EditorialThread(){
    let modelMoving=false;
    if(model){
     const eased=bag.complete&&bag.naturalWidth?pack*pack*(3-2*pack):0;
-    model.viewer.canvas.style.width=`${box.width}px`;model.viewer.canvas.style.height=`${box.height}px`;
+    const [width,height]=sizeModel(box);
     model.viewer.canvas.style.transform=`${shirt.style.transform} translateY(${box.height*.2*eased}px) scale(${1-eased*.8})`;
-    model.viewer.canvas.style.opacity=String(1-eased);model.viewer.canvas.style.pointerEvents=eased<.95?'auto':'none';
+    model.viewer.canvas.style.opacity=String(1-eased);model.viewer.canvas.style.pointerEvents=eased<.95&&!scriptedSpin?'auto':'none';
     if(eased<1){
-     model.spin.update(Math.min(1/30,elapsed/1000));
-     const ratio=Math.min(devicePixelRatio||1,1.75);
-     modelMoving=model.viewer.render(Math.max(1,Math.round(box.width*ratio)),Math.max(1,Math.round(box.height*ratio)),time,x,y,model.spin.angle);
+     if(!scriptedSpin)model.spin.update(Math.min(1/30,elapsed/1000));
+     modelMoving=model.viewer.render(width,height,time,x,y,model.spin.angle);
      modelMoving||=model.spin.dragging||Math.abs(model.spin.velocity)>.001||Math.abs(model.spin.target-model.spin.angle)>.001;
     }
    }
-   if(moving||Math.abs(bend)>.05||modelMoving)frame=requestAnimationFrame(draw);
+   if(moving||holding||Math.abs(bend)>.05||modelMoving)frame=requestAnimationFrame(draw);
   };
   const update=()=>{if(!frame){previousTime=0;frame=requestAnimationFrame(draw);}};
   const spinMove=()=>{if(model?.spin.dragging)update();};
