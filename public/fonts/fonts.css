@@ -128,3 +128,6 @@
   line-gap-override: 10.12%;
   size-adjust: 98.80%;
 }
+
+/* Satoshi Bold, from the official Fontshare distribution. */
+@font-face { font-family:"Satoshi"; src:url("./satoshi-bold.woff2") format("woff2"); font-display:swap; font-style:normal; font-weight:700; }

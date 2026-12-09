@@ -70,12 +70,12 @@ const fontCss = (f, fallback, weight) => {
   p,
 ) {
   const narrow = W < 640;
-  const mobileScale = narrow ? 0.72 : 1;
+  const mobileScale = narrow ? 0.84 : 1;
   const top = Math.max(
     H * clamp(p.topInset ?? 0.1, 0, 0.4),
     narrow ? (p.topSpaceMobile ?? 92) : (p.topSpace ?? 112),
   );
-  const bottom = p.showBar === false ? H * 0.04 : narrow ? 132 : 112;
+  const bottom = p.showBar === false ? H * 0.04 : p.footerMode ? (narrow ? 192 : 172) : narrow ? 132 : 112;
   const available = Math.max(120, H - top - bottom);
   const U = Math.min(available, available * clamp(p.lookScale ?? 1, 0.5, 1.3) * mobileScale);
   const y0 = top + (H - top - bottom - U) / 2;
@@ -174,13 +174,14 @@ const fontCss = (f, fallback, weight) => {
     window.addEventListener("sava-outfit-audience", chooseAudience);
     return () => window.removeEventListener("sava-outfit-audience", chooseAudience);
   }, []);
+  useEffect(()=>{window.dispatchEvent(new CustomEvent('sava-outfit-gender',{detail:gender}));},[gender]);
   const genderRef = useRef(gender);
   genderRef.current = gender;
   const fitOk = (x) =>
     !showGender || !x.fit || x.fit === "any" || x.fit === gender;
   const lists = useMemo(
     () => ({
-      tops: [...(props.pathCropSlot ? [{id:"path-crop",name:"Turquoise Crop Top",price:99,fit:"any",pathCrop:true,image:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}] : []), ...(tops || []).filter((x) => x && srcOf(x.image) && fitOk(x))],
+      tops: [...(props.pathCropSlot && gender === "women" ? [{id:"path-crop",name:"Turquoise Crop Top",price:99,fit:"women",pathCrop:true,image:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}] : []), ...(tops || []).filter((x) => x && srcOf(x.image) && fitOk(x))],
       bottoms: (bottoms || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
       shoes: (shoes || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
     }),
@@ -189,7 +190,7 @@ const fontCss = (f, fallback, weight) => {
   const flavs = (
     flavours && flavours.length ? flavours : DEFAULT_FLAVOURS
   ).filter(Boolean);
-  const wrapRef = useRef(null);
+  const wrapRef = useRef(null), moneyCursorRef = useRef(null);
   const itemRefs = useRef({ tops: [], bottoms: [], shoes: [] });
   const tagRefs = useRef({ tops: null, bottoms: null, shoes: null });
   const propsRef = useRef(props);
@@ -224,6 +225,46 @@ const fontCss = (f, fallback, weight) => {
   );
   const lastInteract = useRef(0);
   const api = useRef({ shuffle: () => {}, go: () => {} });
+  useEffect(() => {
+    const el=wrapRef.current,tag=moneyCursorRef.current;
+    if(!el||!tag)return;
+    const fine=matchMedia('(min-width:810px) and (hover:hover) and (pointer:fine)');
+    let frame=0,point=null,position=null,lastTime=0,angle=-5;
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+    const hide=()=>{point=null;position=null;lastTime=0;tag.style.opacity='0';el.classList.remove('outfit-cursor-active');cancelAnimationFrame(frame);frame=0;};
+    const paint=(time)=>{
+      frame=0;if(!point||!fine.matches)return;
+      const box=el.getBoundingClientRect(),x=point.x-box.left,y=point.y-box.top;
+      if(x<0||y<0||x>box.width||y>box.height){hide();return;}
+      const hit=document.elementFromPoint(point.x,point.y)?.closest('[data-row]');
+      let row=hit?.dataset.row;
+      if(!row)row=ROWS.filter(r=>listsRef.current[r].length).reduce((best,r)=>Math.abs(rowGeometry(r,box.width,box.height,propsRef.current).cy-y)<Math.abs(rowGeometry(best,box.width,box.height,propsRef.current).cy-y)?r:best,'tops');
+      const items=listsRef.current[row]||[];
+      const index=hit?.dataset.idx!==undefined?Number(hit.dataset.idx):((Math.round(st.current[row]?.off||0)%items.length)+items.length)%items.length;
+      tag.textContent=`${propsRef.current.currency||'\u20b5'}${Number(items[index]?.price||0).toLocaleString()}`;
+      const targetX=Math.max(2,Math.min(box.width-tag.offsetWidth-2,x+24));
+      const targetY=Math.max(2,Math.min(box.height-tag.offsetHeight-2,y+10));
+      if(!position)position={x:targetX,y:targetY};
+      const dt=lastTime?Math.min(50,time-lastTime):16.67;lastTime=time;
+      const follow=reduced.matches?1:1-Math.exp(-dt/95);
+      const lagX=targetX-position.x,lagY=targetY-position.y;
+      position.x+=lagX*follow;position.y+=lagY*follow;
+      const targetAngle=reduced.matches?-5:-5+Math.max(-16,Math.min(16,lagX*.19));
+      angle+=(targetAngle-angle)*(reduced.matches?1:1-Math.exp(-dt/110));
+      tag.style.transform=`translate3d(${position.x}px,${position.y}px,0) rotate(${angle}deg)`;
+      if(Math.abs(targetX-position.x)+Math.abs(targetY-position.y)>.15||Math.abs(angle+5)>.1)frame=requestAnimationFrame(paint);
+      tag.style.opacity='1';el.classList.add('outfit-cursor-active');
+    };
+    const move=e=>{if(!fine.matches||e.pointerType==='touch')return;const box=el.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom){if(point)hide();return;}point={x:e.clientX,y:e.clientY};if(!frame)frame=requestAnimationFrame(paint);};
+    const scroll=()=>{if(point&&!frame)frame=requestAnimationFrame(paint);};
+    // Track viewport coordinates, not enter/leave events from moving garment layers.
+    // Changing the hit-tested item updates the price without resetting the follower.
+    window.addEventListener('pointermove',move,{passive:true,capture:true});
+    document.documentElement.addEventListener('pointerleave',hide);
+    window.addEventListener('blur',hide);
+    window.addEventListener('scroll',scroll,{passive:true});fine.addEventListener('change',hide);
+    return()=>{hide();window.removeEventListener('pointermove',move,true);document.documentElement.removeEventListener('pointerleave',hide);window.removeEventListener('blur',hide);window.removeEventListener('scroll',scroll);fine.removeEventListener('change',hide);};
+  },[]);
   /* ---------- measure */ useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -614,12 +655,10 @@ const fontCss = (f, fallback, weight) => {
       e.currentTarget,
     );
   }; // switching Women / Men spins every row in again with the new pieces
-  const firstGender = useRef(true);
+  const firstGender = useRef(gender);
   useEffect(() => {
-    if (firstGender.current) {
-      firstGender.current = false;
-      return;
-    }
+    if (firstGender.current === gender) return;
+    firstGender.current = gender;
     if (isStatic) return;
     lastInteract.current = performance.now();
     api.current.shuffle(true, true);
@@ -688,8 +727,10 @@ const fontCss = (f, fallback, weight) => {
     !lists.tops.length && !lists.bottoms.length && !lists.shoes.length;
   return /*#__PURE__*/ _jsxs("div", {
     ref: wrapRef,
+    "data-audience":gender,
     style: base,
     children: [
+      _jsx("span", {ref:moneyCursorRef,className:"outfit-money-cursor sava-tag","aria-hidden":true}),
       /*#__PURE__*/ _jsx("div", {
         "aria-hidden": true,
         style: {
@@ -852,16 +893,7 @@ const fontCss = (f, fallback, weight) => {
                     : "opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease",
                 },
                 children: [
-                  typeof it?.price === "number" && _jsx("span", { className: "product-price", children: fmt(it.price) }),
-                  _jsx("button", {
-                    type: "button", className: "product-add",
-                    "aria-label": `Add ${it?.name || "item"} to bag`, disabled: !on,
-                    onClick: (e) => {
-                      if (!it || isStatic) return;
-                      addToBag([{ name: it.name || "", price: typeof it.price === "number" ? it.price : 0, image: srcOf(it.image), size: "" }], true, e.currentTarget);
-                    },
-                    children: _jsx(ShoppingBag, { size: 18, "aria-hidden": true }),
-                  }),
+                  typeof it?.price === "number" && _jsx("span", { className: "product-price sava-tag", children: fmt(it.price) }),
                 ],
               }),
             },
@@ -882,22 +914,11 @@ const fontCss = (f, fallback, weight) => {
             flexWrap: narrow ? "wrap" : "nowrap",
           },
           children: [
-            /*#__PURE__*/ _jsxs("div", {
-              className: "outfit-bottom-controls",
-              style: {
-                position: "absolute",
-                left: narrow ? 16 : 32,
-                right: narrow ? 16 : "auto",
-                bottom: narrow ? 20 : 28,
-                pointerEvents: "auto",
-                display: "flex", alignItems: "center", gap: 14,
-                justifyContent: narrow ? "space-between" : "flex-start",
-              },
-              children: [
                 /*#__PURE__*/ _jsxs("button", {
                   type: "button",
                   onClick: onShuffle,
                   "aria-label": shuffleLabel,
+                  className: "sava-tag outfit-shuffle",
                   style: {
                     display: "flex",
                     alignItems: "center",
@@ -980,12 +1001,18 @@ const fontCss = (f, fallback, weight) => {
                     shuffleLabel,
                   ],
                 }),
+
                 showGender &&
                   /*#__PURE__*/ _jsxs("div", {
                     role: "radiogroup",
+                    className: "outfit-audience-toggle",
                     "aria-label": "Show looks for",
                     style: {
-                      position: "relative",
+                      position: "absolute",
+                      left: "50%",
+                      top: 12,
+                      transform: "translateX(-50%)",
+                      pointerEvents: "auto",
                       display: "flex",
                       alignItems: "center",
                       height: narrow ? 46 : 52,
@@ -1025,6 +1052,7 @@ const fontCss = (f, fallback, weight) => {
                           {
                             type: "button",
                             role: "radio",
+                            className: "sava-tag",
                             "aria-checked": gender === k,
                             onClick: () => setGender(k),
                             style: {
@@ -1051,6 +1079,19 @@ const fontCss = (f, fallback, weight) => {
                       ),
                     ],
                   }),
+
+            /*#__PURE__*/ _jsxs("div", {
+              className: "outfit-bottom-controls",
+              style: {
+                position: "absolute",
+                left: narrow ? 16 : 32,
+                right: narrow ? 16 : "auto",
+                bottom: narrow ? 20 : 28,
+                pointerEvents: "auto",
+                display: "flex", alignItems: "center", gap: 14,
+                justifyContent: narrow ? "space-between" : "flex-start",
+              },
+              children: [
                 !narrow &&
                   hint &&
                   !showGender &&
@@ -1102,7 +1143,7 @@ const fontCss = (f, fallback, weight) => {
                     }),
                   ],
                 }),
-                _jsx("button", { type: "button", className: "outfit-add", onClick: addLook, "aria-label": ctaLabel, children: ctaLabel }),
+                _jsx("button", { type: "button", className: "outfit-add sava-tag", onClick: addLook, "aria-label": ctaLabel, children: ctaLabel }),
               ],
             }),
           ],

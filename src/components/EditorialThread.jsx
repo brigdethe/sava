@@ -3,6 +3,13 @@ import {anchorThreadStart} from "../lib/thread-anchors.js";
 import {transitSpin} from "../lib/thread-checkpoints.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export default function EditorialThread(){
+ const [audience,setAudience]=useState('women');
+ useEffect(()=>{
+  const change=e=>setAudience(e.detail);
+  setAudience(document.querySelector('#outfits [data-audience]')?.dataset.audience||'women');
+  window.addEventListener('sava-outfit-gender',change);
+  return()=>window.removeEventListener('sava-outfit-gender',change);
+ },[]);
  const [profile,setProfile]=useState(()=>threadProfile());
  const activeProfile=useRef(profile);
  const [rigPoints,setRigPoints]=useState(()=>loadThreadProfile(profile).normalizedPoints);
@@ -87,8 +94,9 @@ export default function EditorialThread(){
   main.querySelectorAll('.brand-statement,#seasonal,#accessories,#categories,.outfit-path-slot').forEach(node=>observer.observe(node));
   window.addEventListener('resize',update);document.fonts.ready.then(update);update();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',update);};
- },[rigPoints,checkpointTargets]);
+ },[rigPoints,checkpointTargets,audience]);
  useLayoutEffect(()=>{
+  if(audience==='men'){modelRef.current?.viewer.canvas.remove();return;}
   if(!geometry||!pathRef.current)return;
   const main=ref.current.parentElement, shirt=main.querySelector(".statement-fixed-shirt"), anchor=main.querySelector(".statement-shirt-anchor");
   if(!shirt||!anchor)return;
@@ -176,7 +184,7 @@ export default function EditorialThread(){
     canvas.style.opacity='1';canvas.style.pointerEvents=docked?'none':'auto';
     {
      model.spin.update(Math.min(1/30,elapsed/1000));
-     modelMoving=model.viewer.render(width,height,time,x,y,model.spin.angle+transitSpin(travel,firstCheckpoint,checkpoint));
+     modelMoving=model.viewer.render(width,height,time,x,y,model.spin.angle*(1-ease)+transitSpin(travel,firstCheckpoint,checkpoint));
      modelMoving||=model.spin.dragging||Math.abs(model.spin.velocity)>.001||Math.abs(model.spin.target-model.spin.angle)>.001;
     }
    }
@@ -187,6 +195,6 @@ export default function EditorialThread(){
   model?.viewer.canvas.addEventListener('pointerdown',update);window.addEventListener('pointermove',spinMove);window.addEventListener('pointerup',spinMove);document.addEventListener('visibilitychange',update);
   window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);media.addEventListener("change",update);draw();
   return()=>{cancelAnimationFrame(frame);model?.viewer.canvas.removeEventListener('pointerdown',update);window.removeEventListener('pointermove',spinMove);window.removeEventListener('pointerup',spinMove);document.removeEventListener('visibilitychange',update);model?.viewer.canvas.remove();window.removeEventListener("scroll",update);window.removeEventListener("resize",update);media.removeEventListener("change",update);shirt.style.transform="";shirt.style.visibility="";};
- },[geometry,modelReady]);
- return <div ref={ref} className="editorial-thread">{geometry&&<svg style={{top:geometry.top,height:geometry.h}} viewBox={`0 0 ${geometry.w} ${geometry.h}`} width="100%" fill="none"><path ref={pathRef} d={geometry.d} stroke="none" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{geometry.checkpoints.map((point,index)=>(index===0||index===3)&&<circle key={index} cx={point.x} cy={point.y} r="5" fill="none"/>)}</svg> }{geometry&&<span ref={discountRef} className="thread-discount-tag" data-active="false" style={{top:geometry.top+(geometry.discount?.y??geometry.checkpoints[3].y)-16,left:geometry.discount?.x??geometry.checkpoints[3].x}}>50% off</span>}</div>;
+ },[geometry,modelReady,audience]);
+ return <div ref={ref} className="editorial-thread">{geometry&&<svg style={{top:geometry.top,height:geometry.h}} viewBox={`0 0 ${geometry.w} ${geometry.h}`} width="100%" fill="none"><path ref={pathRef} d={geometry.d} stroke="none" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{geometry.checkpoints.map((point,index)=>(index===0||index===3)&&<circle key={index} cx={point.x} cy={point.y} r="5" fill="none"/>)}</svg> }{geometry&&<span ref={discountRef} className="thread-discount-tag sava-tag" data-active="false" style={{top:geometry.top+(geometry.discount?.y??geometry.checkpoints[3].y)-16,left:geometry.discount?.x??geometry.checkpoints[3].x}}>50% off</span>}</div>;
 }

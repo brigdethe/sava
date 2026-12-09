@@ -2069,8 +2069,158 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 
 .statement-marquee { background:linear-gradient(to bottom,transparent 50%,#ffd5c2 50%); }
 
-.statement-marquee-band.is-reversed { padding-block:clamp(14px,1.8vw,30px); }
+.statement-marquee-band.is-reversed { padding-block:clamp(6px,.8vw,14px); }
 
 /* Experiment: the travelling garment joins a real slot in the outfit row. */
 .seasonal-outfit-section { padding-block:24px; }
 .outfit-path-slot > .shirt-thread-model { z-index:1; cursor:grab; }
+
+/* Sky-blue edit with small punched garment tickets. */
+.seasonal-outfit-section { background:#cdeafb; }
+#outfits .product-price {
+ position:relative; height:32px!important; padding:7px 12px 7px 23px!important;
+ border-radius:0!important; background:#fffdf5!important; color:#18242c;
+ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);
+ transform:rotate(-7deg); font-weight:500; letter-spacing:-.02em;
+}
+#outfits .product-price::before {
+ content:''; position:absolute; left:10px; top:50%; width:4px; height:4px;
+ border-radius:50%; background:#cdeafb; box-shadow:inset 0 0 0 1px #18242c40;
+ transform:translateY(-50%);
+}
+@media(max-width:639px) { #outfits .product-price { height:29px!important; padding:6px 10px 6px 21px!important; } }
+
+@media(max-width:809px) {
+ .seasonal-outfit-section { box-sizing:border-box; height:90svh; padding-block:24px; }
+ .seasonal-outfit-section .seasonal-outfits { height:100%; min-height:0; max-height:none; }
+}
+
+#outfits .product-price {
+ height:27px!important; padding:5px 8px 5px 18px!important;
+ font-weight:500!important; color:#111!important; letter-spacing:-.02em!important;
+}
+#outfits .product-price::before { left:8px; width:3px; height:3px; }
+@media(max-width:639px) { #outfits .product-price { height:25px!important; padding:4px 7px 4px 17px!important; } }
+
+@media(min-width:810px) { .seasonal-outfits { height:88svh; max-height:1050px; } }
+@media(max-width:809px) { .seasonal-outfit-section { height:96svh; } }
+
+.outfit-money-cursor { display:none; }
+@media(hover:hover) and (pointer:fine) {
+ #outfits .outfit-cursor-active, #outfits .outfit-cursor-active * { cursor:grab!important; }
+
+ .outfit-money-cursor { display:block; position:absolute; left:0; top:0; z-index:9500; pointer-events:none; padding:9px 13px 9px 24px; background:#f65b16; color:#111; font:700 16px/1 var(--font-sava); letter-spacing:-.025em; white-space:nowrap; clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%); opacity:0; will-change:transform; transition:opacity .1s; }
+ .outfit-money-cursor::before { content:''; position:absolute; left:10px; top:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:#111; }
+ #outfits .outfit-cursor-active .product-price { opacity:0; }
+}
+
+@media(hover:hover) and (pointer:fine) {
+ #outfits .product-price { opacity:0!important; pointer-events:none!important; }
+}
+
+@media(hover:hover) and (pointer:fine) {
+ #outfits .outfit-cursor-active, #outfits .outfit-cursor-active * { cursor:auto!important; }
+}
+
+@media(max-width:809px), (hover:none), (pointer:coarse) {
+ #outfits .product-price { background:#f65b16!important; color:#111!important; opacity:1!important; font-weight:700!important; }
+ #outfits .product-price::before { background:#111; box-shadow:none; }
+ .outfit-money-cursor { display:none!important; }
+}
+
+/* Opposing garment tags replace the audience pills. */
+#outfits .outfit-audience-toggle { gap:8px; }
+#outfits .outfit-audience-toggle [role="radio"] {
+ position:relative; border-radius:0!important; height:34px!important; min-width:82px!important;
+ color:#111!important; font-weight:700!important; box-shadow:none!important;
+ transition:transform .25s ease,opacity .2s ease!important;
+}
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type:hover {
+ background:#f3a8c3!important; padding:7px 24px 7px 12px!important;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);
+ transform:rotate(-5deg);
+}
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type:hover {
+ background:#65a9ed!important; padding:7px 12px 7px 24px!important;
+ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);
+ transform:rotate(5deg);
+}
+#outfits .outfit-audience-toggle [role="radio"]::after {
+ content:''; position:absolute; top:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:#cdeafb;
+}
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type::after { right:9px; }
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type::after { left:9px; }
+#outfits .outfit-audience-toggle [aria-checked="false"] { opacity:.58; }
+#outfits .outfit-audience-toggle [aria-checked="true"] { opacity:1; text-decoration:underline; text-underline-offset:3px; }
+
+/* Shared tag typography; audience controls stay straight and unadorned. */
+.thread-discount-tag, .shirt-story-tag, .promotion-label, .payment-tag,
+.payment-checkpoint-title, .outfit-money-cursor { font-weight:700!important; }
+#outfits .product-price, #outfits .outfit-audience-toggle [role="radio"] { font-weight:700!important; }
+#outfits .outfit-audience-toggle [role="radio"],
+#outfits .outfit-audience-toggle [aria-checked="true"] {
+ transform:none!important; text-decoration:none!important;
+}
+
+#outfits .outfit-audience-toggle [role="radio"] { min-width:0!important; flex:0 0 auto!important; height:27px!important; }
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type:hover { padding:4px 18px 4px 8px!important; }
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type:hover { padding:4px 8px 4px 18px!important; }
+
+#outfits .outfit-audience-toggle [role="radio"] { min-width:82px!important; flex:1 1 0!important; height:34px!important; }
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:first-of-type:hover { padding:7px 24px 7px 12px!important; }
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type,
+#outfits .outfit-audience-toggle [role="radio"]:last-of-type:hover { padding:7px 12px 7px 24px!important; }
+
+/* One tag component: copied from the checkpoint discount tag. */
+.sava-tag,
+#outfits .product-price.sava-tag,
+#outfits .outfit-audience-toggle .sava-tag[role="radio"],
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]:hover {
+ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+ clip-path:none!important; border:0!important; border-radius:5px 12px 12px 5px!important;
+ height:auto!important; min-width:0!important; flex:0 0 auto!important;
+ padding:9px 13px!important; color:#111!important;
+ font-family:var(--font-sava)!important; font-size:13px!important; font-weight:700!important;
+ line-height:1!important; letter-spacing:-.02em!important; white-space:nowrap;
+ box-shadow:none!important; text-decoration:none!important;
+}
+.sava-tag::before,
+#outfits .product-price.sava-tag::before,
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]::before {
+ content:''; position:static; display:inline-block; flex:none; width:4px; height:4px;
+ border-radius:50%; background:#111; vertical-align:middle; margin:0 7px 0 0;
+ transform:none; box-shadow:none;
+}
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]::after { content:none; }
+#outfits .product-price.sava-tag { transform:rotate(-5deg); }
+
+/* Mirror the shared tag shape for Men and prices. */
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]:last-of-type,
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]:last-of-type:hover,
+#outfits .product-price.sava-tag,
+.outfit-money-cursor.sava-tag {
+ flex-direction:row; border-radius:12px 5px 5px 12px!important;
+}
+#outfits .outfit-audience-toggle .sava-tag[role="radio"]:last-of-type::before,
+#outfits .product-price.sava-tag::before,
+.outfit-money-cursor.sava-tag::before { margin:0 7px 0 0; }
+
+.seasonal-outfits .outfit-summary { gap:14px!important; }
+.seasonal-outfits .outfit-summary > div { gap:5px; }
+
+#outfits .outfit-add.sava-tag,
+#outfits .outfit-shuffle.sava-tag {
+ display:inline-flex; align-items:center; justify-content:center; gap:0!important;
+ height:auto!important; min-height:0; padding:9px 13px!important; border:0!important;
+ border-radius:5px 12px 12px 5px!important; background:#fff!important; color:#111!important;
+ font:700 13px/1 var(--font-sava)!important; letter-spacing:-.02em!important;
+ box-shadow:none!important; clip-path:none!important;
+}
+#outfits .outfit-shuffle.sava-tag > span { display:none!important; }
+
+#outfits .outfit-shuffle.sava-tag { position:absolute; left:50%; top:58px; transform:translateX(-50%); pointer-events:auto; }

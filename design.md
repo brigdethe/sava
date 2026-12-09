@@ -198,3 +198,11 @@ Record credits in docs/asset-credits.md rather than adding non-image files to th
 - Phone: viewport up to 809px; laptop: 810–1439px; large desktop: 1440px and above.
 - Select by browser viewport width, not physical screen resolution. Resize across a breakpoint loads that profile.
 - Each profile has independent browser edits, checkpoint positions, project save metadata, and JSON exports. Do not overwrite one profile with another.
+
+
+### Garment tags
+- All tag lettering uses Satoshi bold (700), including prices, promotions, and audience tags.
+- Men/Women controls are opposing garment tags: pink for Women, blue for Men. Keep these tags straight, with no rotation or underlining. Indicate selection through full color/opacity; mute the unselected tag.
+- Carousel price tags use deep orange (#f65b16) and black (#111) text on mobile. Mouse users see a fluid trailing orange price tag beside the default cursor, with no white fallback tags.
+
+- Reuse the checkpoint 50% off tag component (`sava-tag`) for every tag: rounded 5px/12px corners, inline 4px black dot, 9px 13px padding, Satoshi Bold 13px, tight tracking. Do not substitute clipped ticket silhouettes or separate tag designs. Colors may change; audience tags remain unrotated.
