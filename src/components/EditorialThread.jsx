@@ -1,6 +1,6 @@
 import {threadProfile,loadThreadProfile} from "../lib/thread-profile.js";
 import {anchorThreadStart} from "../lib/thread-anchors.js";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export default function EditorialThread(){
  const [profile,setProfile]=useState(()=>threadProfile());
  const activeProfile=useRef(profile);
@@ -12,6 +12,24 @@ export default function EditorialThread(){
  const discountRef=useRef(null);
  const pathRef=useRef(null);
  const ref=useRef(null), [geometry,setGeometry]=useState(null);
+ const modelRef=useRef(null),[modelReady,setModelReady]=useState(false);
+ useEffect(()=>{
+  let disposed=false,loading=false;
+  const anchor=ref.current.parentElement.querySelector('.statement-shirt-anchor');
+  const observer=new IntersectionObserver(async([entry])=>{
+   if(!entry.isIntersecting||loading)return;loading=true;observer.disconnect();
+   try{
+    const [{createCropRenderer},{SpinController}]=await Promise.all([import('../lib/garments/CropRenderer.js'),import('../lib/garments/spin.js')]);
+    const viewer=await createCropRenderer('crop');
+    if(disposed){viewer.dispose();return;}
+    viewer.canvas.className='shirt-thread-model';viewer.canvas.setAttribute('aria-label','Turquoise crop top. Drag to turn.');viewer.canvas.setAttribute('role','img');
+    const spin=new SpinController(viewer.canvas,{sensitivity:.012,friction:2.2,smoothing:14,maxSpeed:14});spin.target=spin.angle=-.35;
+    modelRef.current={viewer,spin};setModelReady(true);
+   }catch(error){console.warn('Path crop top could not load.',error);}
+  },{rootMargin:'180px'});
+  if(anchor)observer.observe(anchor);
+  return()=>{disposed=true;observer.disconnect();if(modelRef.current){modelRef.current.spin.dispose();modelRef.current.viewer.canvas.remove();modelRef.current.viewer.dispose();modelRef.current=null;}};
+ },[]);
  useLayoutEffect(()=>{
   const main=ref.current.parentElement;
   let frame;
@@ -32,9 +50,12 @@ export default function EditorialThread(){
     const box=range.getClientRects()[0]||element.getBoundingClientRect();
     return {x:Math.min(w-halfWidth-12,box.right-root.left+halfWidth+14),y:box.top+box.height/2-root.top-top};
    };
-   const first=textAnchor('.statement-caption',start.width/2),second=textAnchor('#seasonal-title',Math.max(start.width,w<=809?52:65)/2);
+   const first=textAnchor('.statement-caption',start.width/2),second=textAnchor('#seasonal-title',Math.max(start.width,w<=809?78:95)/2);
    const points=first&&second?anchorThreadStart(savedPoints,first,second):savedPoints;
-   const d='M '+points[0].join(' ')+points.slice(1).map((p,i)=>(i%3===0?' C ':' ')+p.join(' ')).join('');
+   // Only the first two anchored bends are active. Sampling the dormant tail
+   // can choose a later crossing at the same Y after section heights change.
+   const motionPoints=first&&second?points.slice(0,7):points;
+   const d='M '+motionPoints[0].join(' ')+motionPoints.slice(1).map((p,i)=>(i%3===0?' C ':' ')+p.join(' ')).join('');
    const segments=Array.from({length:(points.length-1)/3},(_,i)=>points.slice(i*3,i*3+4));
    const pointAt=(points,t)=>{
     const u=1-t;
@@ -70,6 +91,8 @@ export default function EditorialThread(){
   const media=matchMedia("(prefers-reduced-motion: reduce)");
   const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
   canvas.className="shirt-cloth-mesh";anchor.appendChild(canvas);
+  const model=modelRef.current;
+  if(model)anchor.appendChild(model.viewer.canvas);
   const checkpoint=geometry.checkpoints[0].y;
   const waitingShirt=ref.current.querySelector(".thread-combo-stop>img");
   if(comboRef.current){
@@ -96,7 +119,7 @@ export default function EditorialThread(){
    ctx.translate(padding+w/2,padding+h*.5+h*.2*eased);ctx.scale(1-eased*.8,1-eased*.8);ctx.translate(-padding-w/2,-padding-h*.5);
    // Small horizontal mesh bands: shoulders lead, hem trails and ripples.
    const bands=28;
-   for(let i=0;eased<1&&i<bands;i++){
+   for(let i=0;!model&&eased<1&&i<bands;i++){
     const t=i/bands, trail=t*t;
     const offset=bend*trail+Math.sin(t*7-time*.009)*Math.abs(bend)*.16*trail;
     const sh=shirt.naturalHeight/bands;
@@ -113,8 +136,20 @@ export default function EditorialThread(){
    shirt.style.visibility="hidden";
   };
   const draw=(time=performance.now())=>{
-   frame=0;
-   if(media.matches){shirt.style.transform="";shirt.style.visibility="";canvas.style.display="none";const position=viewportHeight*.55-main.getBoundingClientRect().top-geometry.top;if(comboRef.current)comboRef.current.dataset.active=String(position>=checkpoint);if(discountRef.current)discountRef.current.dataset.active=String(position>=geometry.checkpoints[3].y);return;}
+   frame=0;if(document.hidden)return;
+   if(media.matches){
+    shirt.style.transform="";shirt.style.visibility=model?"hidden":"";canvas.style.display="none";
+    if(model){
+     const box=anchor.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,1.75);
+     model.viewer.canvas.style.width=`${box.width}px`;model.viewer.canvas.style.height=`${box.height}px`;
+     model.viewer.canvas.style.transform='rotate(7deg)';model.viewer.canvas.style.opacity='1';model.viewer.canvas.style.pointerEvents='auto';
+     model.viewer.render(Math.max(1,Math.round(box.width*ratio)),Math.max(1,Math.round(box.height*ratio)),time,0,0,model.spin.target);
+    }
+    const position=viewportHeight*.55-main.getBoundingClientRect().top-geometry.top;
+    if(comboRef.current)comboRef.current.dataset.active=String(position>=checkpoint);
+    if(discountRef.current)discountRef.current.dataset.active=String(position>=geometry.checkpoints[3].y);
+    return;
+   }
    canvas.style.display="block";
    const root=main.getBoundingClientRect(), box=anchor.getBoundingClientRect();
    const target=Math.max(0,Math.min(checkpoint+packDistance,viewportHeight*.55-root.top-geometry.top));
@@ -152,11 +187,26 @@ export default function EditorialThread(){
    canvas.style.opacity="1";
    motionRef.current={cursor,height:geometry.h};
    paint(box,time);
-   if(moving||Math.abs(bend)>.05)frame=requestAnimationFrame(draw);
+   let modelMoving=false;
+   if(model){
+    const eased=bag.complete&&bag.naturalWidth?pack*pack*(3-2*pack):0;
+    model.viewer.canvas.style.width=`${box.width}px`;model.viewer.canvas.style.height=`${box.height}px`;
+    model.viewer.canvas.style.transform=`${shirt.style.transform} translateY(${box.height*.2*eased}px) scale(${1-eased*.8})`;
+    model.viewer.canvas.style.opacity=String(1-eased);model.viewer.canvas.style.pointerEvents=eased<.95?'auto':'none';
+    if(eased<1){
+     model.spin.update(Math.min(1/30,elapsed/1000));
+     const ratio=Math.min(devicePixelRatio||1,1.75);
+     modelMoving=model.viewer.render(Math.max(1,Math.round(box.width*ratio)),Math.max(1,Math.round(box.height*ratio)),time,x,y,model.spin.angle);
+     modelMoving||=model.spin.dragging||Math.abs(model.spin.velocity)>.001||Math.abs(model.spin.target-model.spin.angle)>.001;
+    }
+   }
+   if(moving||Math.abs(bend)>.05||modelMoving)frame=requestAnimationFrame(draw);
   };
   const update=()=>{if(!frame){previousTime=0;frame=requestAnimationFrame(draw);}};
+  const spinMove=()=>{if(model?.spin.dragging)update();};
+  model?.viewer.canvas.addEventListener('pointerdown',update);window.addEventListener('pointermove',spinMove);window.addEventListener('pointerup',spinMove);document.addEventListener('visibilitychange',update);
   window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);media.addEventListener("change",update);shirt.addEventListener("load",update);bag.addEventListener("load",update);draw();
-  return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",update);window.removeEventListener("resize",update);media.removeEventListener("change",update);shirt.style.transform="";shirt.style.visibility="";shirt.removeEventListener("load",update);bag.removeEventListener("load",update);canvas.remove();if(waitingShirt){waitingShirt.style.opacity="";waitingShirt.style.transform="";}};
- },[geometry]);
+  return()=>{cancelAnimationFrame(frame);model?.viewer.canvas.removeEventListener('pointerdown',update);window.removeEventListener('pointermove',spinMove);window.removeEventListener('pointerup',spinMove);document.removeEventListener('visibilitychange',update);model?.viewer.canvas.remove();window.removeEventListener("scroll",update);window.removeEventListener("resize",update);media.removeEventListener("change",update);shirt.style.transform="";shirt.style.visibility="";shirt.removeEventListener("load",update);bag.removeEventListener("load",update);canvas.remove();if(waitingShirt){waitingShirt.style.opacity="";waitingShirt.style.transform="";}};
+ },[geometry,modelReady]);
  return <div ref={ref} className="editorial-thread">{geometry&&<svg style={{top:geometry.top,height:geometry.h}} viewBox={`0 0 ${geometry.w} ${geometry.h}`} width="100%" fill="none"><path ref={pathRef} d={geometry.d} stroke="none" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{geometry.checkpoints.map((point,index)=>(index===0||index===3)&&<circle key={index} cx={point.x} cy={point.y} r="5" fill="none"/>)}</svg>}{geometry&&<span ref={discountRef} className="thread-discount-tag" data-active="false" style={{top:geometry.top+geometry.checkpoints[3].y-36,left:Math.max(12,Math.min(geometry.w-110,geometry.checkpoints[3].x+14))}}>50% off</span>}{geometry&&<div className="thread-combo-stop" style={{top:geometry.top+geometry.checkpoints[0].y,left:geometry.checkpoints[0].x}}><img src="/assets/campaigns/components/shirt.png" alt="" loading="lazy"/><span ref={comboRef} className="thread-discount-tag thread-combo-tag" data-active="false">2-piece combo</span></div>}</div>;
 }

@@ -1853,6 +1853,7 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 @media(prefers-reduced-motion:reduce) { .statement-shirt-anchor .statement-fixed-shirt { will-change:auto; } }
 .statement-shirt-anchor { position:relative; }
 .shirt-cloth-mesh { position:absolute; left:-18px; top:-18px; pointer-events:none; z-index:5; will-change:transform; }
+.shirt-thread-model{position:absolute;left:0;top:0;display:block;z-index:5;cursor:grab;will-change:transform}
 /* Shared landing layers: backgrounds < travelling shirt < foreground cards. */
 .landing-main { isolation:isolate; }
 .landing-main .seasonal-layout,
@@ -1873,10 +1874,10 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 @keyframes discount-tag-pop { 0% { opacity:0; transform:translateY(8px) scale(.6) rotate(-5deg); } 40% { opacity:1; transform:translateY(0) scale(1.12) rotate(-11deg); } 57% { transform:scale(1.04) rotate(2deg); } 70% { transform:scale(1) rotate(-9deg); } 84% { transform:rotate(-2deg); } 100% { opacity:1; transform:scale(1) rotate(-5deg); } }
 @media(prefers-reduced-motion:reduce) { .thread-discount-tag { transition:none; } .thread-discount-tag[data-active="true"] { animation:none; } }
 .thread-combo-stop { position:absolute; width:150px; height:95px; }
-.thread-combo-stop>img { display:block; width:65px; height:90px; object-fit:contain; transform:rotate(-9deg); }
+.thread-combo-stop>img { display:block; width:95px; height:132px; object-fit:contain; transform:rotate(-9deg); }
 .thread-combo-tag { left:55px; top:-8px; background:#111; color:#fff; font-size:11px; }
 .thread-combo-tag::before { background:#d7ff35; }
-@media(max-width:809px) { .thread-combo-stop>img { width:52px; height:74px; } .thread-combo-tag { left:42px; top:0; padding:7px 9px; } }
+@media(max-width:809px) { .thread-combo-stop>img { width:78px; height:110px; } .thread-combo-tag { left:42px; top:0; padding:7px 9px; } }
 /* Tags escape the path layer; both shirts share the checkpoint center. */
 .editorial-thread { z-index:auto; }
 .editorial-thread svg { z-index:4; }
@@ -2022,10 +2023,11 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 .seasonal-polo .seasonal-crop-stage{inset:24% 10% 14%}
 
 /* Two printed ribbons: duplicated halves meet at the exact loop boundary. */
-.statement-marquee{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(16px,2.5vw,40px);margin-block:12px 0}
-.statement-marquee-band{position:relative;z-index:1;width:104%;margin-left:-2%;overflow:hidden;background:#f50507;color:#fff;transform:rotate(-1deg);font:400 clamp(68px,9vw,160px)/1.45 "Sava Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
-.statement-marquee-band.is-reversed{z-index:0;margin-top:clamp(-36px,-2.5vw,-12px);background:#ffd400;color:#f50507;transform:rotate(1deg)}
-.statement-marquee-track{display:flex;width:max-content;animation:sava-ribbon-scroll 60s linear infinite;animation-play-state:paused}
+.brand-statement{padding-bottom:clamp(90px,8vw,140px)}
+.statement-marquee{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(16px,2.5vw,40px);margin-block:clamp(-100px,-7vw,-56px) 0}
+.statement-marquee-band{position:relative;z-index:1;width:104%;margin-left:-2%;overflow:hidden;background:#fff0a8;color:#2b2924;transform:rotate(-1deg);font:500 clamp(68px,9vw,160px)/1.1 var(--font-sava);letter-spacing:-.045em;text-transform:lowercase}
+.statement-marquee-band.is-reversed{z-index:0;margin-top:clamp(-36px,-2.5vw,-12px);background:#ffd5c2;color:#2b2924;transform:rotate(1deg)}
+.statement-marquee-track{display:flex;width:max-content;animation:sava-ribbon-scroll 120s linear infinite;animation-play-state:paused}
 .statement-marquee-group{display:flex;flex-shrink:0;align-items:center;gap:clamp(24px,3vw,48px);padding-right:clamp(24px,3vw,48px)}
 .statement-marquee-group>span{white-space:nowrap}
 .statement-marquee-band.is-reversed .statement-marquee-track{animation-direction:reverse}

@@ -59,6 +59,15 @@ export class SpinController {
   /** Give the shirt a push programmatically (used by tests and later by scroll). */
   fling(radPerSec) { this.velocity = radPerSec; }
 
+  dispose() {
+    this.el.removeEventListener('pointerdown',this.onDown);
+    window.removeEventListener('pointermove',this.onMove);
+    window.removeEventListener('pointerup',this.onUp);
+    window.removeEventListener('pointercancel',this.onUp);
+    window.removeEventListener('blur',this.onUp);
+    this.el.removeEventListener('lostpointercapture',this.onUp);
+  }
+
   update(dt) {
     const p = this.params;
     if (!this.dragging) {

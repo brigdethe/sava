@@ -43,7 +43,7 @@ export async function createCropRenderer(variant='crop'){
  const texture=src=>{if(!src)return null;if(!textures.has(src)){const copy=src.clone();copy.needsUpdate=true;textures.set(src,copy);}return textures.get(src);};
  for(const [name,{geo:prepared,mat:src}] of Object.entries(crop.geoms)){
   const geo=instanceGeometry(prepared);
-  const mat=new THREE.MeshPhysicalMaterial({normalMap:texture(src.normalMap),map:name==='buttons'?texture(src.map):null,color:name==='buttons'?src.color:0xe8e7e3,roughness:Math.max(.75,src.roughness),metalness:0,sheen:name==='buttons'?0:.6,sheenColor:0xffffff,sheenRoughness:.75,side:THREE.DoubleSide,vertexColors:!!geo.attributes.color});
+  const mat=new THREE.MeshPhysicalMaterial({normalMap:texture(src.normalMap),map:name==='buttons'?texture(src.map):null,color:name==='buttons'?src.color:variant==='crop'?(name==='body'?0x21d4ce:0xfff9ee):0xe8e7e3,roughness:Math.max(.75,src.roughness),metalness:0,sheen:name==='buttons'?0:variant==='crop'?.25:.6,sheenColor:0xffffff,sheenRoughness:.75,side:THREE.DoubleSide,vertexColors:!!geo.attributes.color});
   if(mat.normalMap)mat.normalScale.set(.5,.5);
   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb *= 0.55;');};
   const mesh=new THREE.SkinnedMesh(geo,mat);mesh.frustumCulled=false;pivot.add(mesh);mesh.bind(rig.skeleton);resources.push(geo,mat);
