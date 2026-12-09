@@ -1,6 +1,6 @@
 import {threadProfile,loadThreadProfile} from "../lib/thread-profile.js";
 import {anchorThreadStart} from "../lib/thread-anchors.js";
-import {transitSpin,CHECKPOINT_SETTLE_MS} from "../lib/thread-checkpoints.js";
+import {transitSpin} from "../lib/thread-checkpoints.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 export default function EditorialThread(){
  const [profile,setProfile]=useState(()=>threadProfile());
@@ -12,7 +12,6 @@ export default function EditorialThread(){
  const pathRef=useRef(null),discountRef=useRef(null);
  const ref=useRef(null), [geometry,setGeometry]=useState(null);
  const modelRef=useRef(null),[modelReady,setModelReady]=useState(false);
- const stopsRef=useRef({second:{started:null,done:false}});
  useEffect(()=>{
   let disposed=false,loading=false;
   const main=ref.current.parentElement;
@@ -50,14 +49,15 @@ export default function EditorialThread(){
     const box=range.getClientRects()[0]||element.getBoundingClientRect();
     return {x:Math.min(w-halfWidth-12,box.right-root.left+halfWidth+14),y:box.top+box.height/2-root.top-top};
    };
-   const modelScale=w<=809?1.95:1.3;
-   const bagWidth=start.width*modelScale*1.32,bagHeight=bagWidth*175/192;
+   const slot=main.querySelector('.outfit-path-slot');
+   const slotBox=slot?.getBoundingClientRect();
+   if(!slotBox?.width||!slotBox.height)return;
    const caption=main.querySelector('.statement-caption');
    const captionRange=document.createRange();
    if(caption)captionRange.selectNodeContents(caption.firstChild);
    const captionBox=caption?captionRange.getClientRects()[0]:null;
    const discount=captionBox?{x:captionBox.right-root.left+10,y:captionBox.top-root.top-top+captionBox.height/2}:null;
-   const first=textAnchor('.statement-caption',start.width/2),second=textAnchor('#seasonal-title',start.width*modelScale/2);
+   const first=textAnchor('.statement-caption',start.width/2),second={x:slotBox.left+slotBox.width/2-root.left,y:slotBox.top+slotBox.height/2-root.top-top};
    const points=first&&second?anchorThreadStart(savedPoints,first,second):savedPoints;
    // Only the first two anchored bends are active. Sampling the dormant tail
    // can choose a later crossing at the same Y after section heights change.
@@ -80,17 +80,11 @@ export default function EditorialThread(){
     for(let i=0;i<24;i++){const mid=(low+high)/2;if(pointAt(segment,mid).y<target)low=mid;else high=mid;}
     return pointAt(segment,(low+high)/2);
    });
-   const title=main.querySelector('#seasonal-title');
-   const titleRange=document.createRange();
-   if(title)titleRange.selectNodeContents(title.firstChild);
-   const titleBox=title?titleRange.getClientRects()[0]:null;
-   const titleBottom=titleBox?titleBox.bottom-root.top-top:checkpoints[0].y;
-   const bag={width:bagWidth,height:bagHeight,offset:titleBottom-checkpoints[0].y-bagHeight};
-   setGeometry(old=>old&&old.discount?.x===discount?.x&&old.discount?.y===discount?.y&&old.d===d&&Math.abs(old.w-w)<.5&&Math.abs(old.h-h)<.5&&Math.abs(old.top-top)<.5&&old.checkpoints.every((point,i)=>Math.abs(point.x-checkpoints[i].x)<.5&&Math.abs(point.y-checkpoints[i].y)<.5)?old:{w,h,top,d,checkpoints,points,bag,discount});
+   setGeometry(old=>old&&old.discount?.x===discount?.x&&old.discount?.y===discount?.y&&old.d===d&&Math.abs(old.w-w)<.5&&Math.abs(old.h-h)<.5&&Math.abs(old.top-top)<.5&&old.checkpoints.every((point,i)=>Math.abs(point.x-checkpoints[i].x)<.5&&Math.abs(point.y-checkpoints[i].y)<.5)?old:{w,h,top,d,checkpoints,points,discount});
   };
   const update=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);};
   const observer=new ResizeObserver(update);observer.observe(main);
-  main.querySelectorAll('.brand-statement,#seasonal,#accessories,#categories').forEach(node=>observer.observe(node));
+  main.querySelectorAll('.brand-statement,#seasonal,#accessories,#categories,.outfit-path-slot').forEach(node=>observer.observe(node));
   window.addEventListener('resize',update);document.fonts.ready.then(update);update();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('resize',update);};
  },[rigPoints,checkpointTargets]);
@@ -106,14 +100,16 @@ export default function EditorialThread(){
   if(model)anchor.appendChild(model.viewer.canvas);
   const checkpoint=geometry.checkpoints[0].y;
   const firstCheckpoint=geometry.checkpoints[3].y;
-  const stops=stopsRef.current;
-  let frame=0, cursor=motionRef.current?motionRef.current.cursor*geometry.h/motionRef.current.height:null, previousTime=0, previousX=null, bend=0, pack=0;
-  // Safari's toolbar must not change the story's trigger or packing distance.
+  const slot=main.querySelector(".outfit-path-slot");
+  let frame=0, cursor=motionRef.current?motionRef.current.cursor*geometry.h/motionRef.current.height:null, previousTime=0, previousX=null, bend=0;
+  // Safari toolbar changes must not shift the story trigger.
   if(!viewportRef.current||viewportRef.current.width!==innerWidth)viewportRef.current={width:innerWidth,height:innerHeight};
   const viewportHeight=viewportRef.current.height;
   const modelScale=geometry.w<=809?1.95:1.3;
   const sizeModel=box=>{
-   const width=box.width*modelScale,height=box.height*modelScale;
+   const width=box.width*modelScale;
+   // Keep the slot aspect ratio throughout travel so docking cannot reframe it.
+   const height=slot?.offsetWidth?width*slot.offsetHeight/slot.offsetWidth:box.height*modelScale;
    model.viewer.canvas.style.width=`${width}px`;model.viewer.canvas.style.height=`${height}px`;
    model.viewer.canvas.style.left=`${(box.width-width)/2}px`;model.viewer.canvas.style.top=`${(box.height-height)/2}px`;
    const ratio=Math.min(devicePixelRatio||1,1.75);
@@ -121,7 +117,7 @@ export default function EditorialThread(){
   };
   const draw=(time=performance.now())=>{
    frame=0;if(document.hidden)return;
-   if(media.matches){
+   if(media.matches&&!slot){
     shirt.style.transform="";shirt.style.visibility="hidden";
     if(model){
      const box=anchor.getBoundingClientRect(),[width,height]=sizeModel(box);
@@ -134,21 +130,10 @@ export default function EditorialThread(){
    const raw=viewportHeight*.55-root.top-geometry.top;
    const requested=raw;
    let target=Math.max(0,Math.min(checkpoint,requested));
-   if(requested<checkpoint-32){stops.second.started=null;stops.second.done=false;}
-
    const elapsed=previousTime?Math.min(64,time-previousTime):16.67;
    previousTime=time;
    if(cursor===null)cursor=target;
    cursor+=(target-cursor)*(1-Math.exp(-elapsed/180));
-   let holding=false;
-   if(!stops.second.done&&requested>=checkpoint&&Math.abs(cursor-checkpoint)<.75){
-    cursor=checkpoint;holding=true;
-    if(stops.second.started===null)stops.second.started=time;
-    if(time-stops.second.started>=CHECKPOINT_SETTLE_MS){stops.second.done=true;holding=false;}
-   }
-   // Complete entry during the final approach, while the bag is still in view.
-   pack=Math.max(0,Math.min(1,(cursor-checkpoint+100)/100));
-   // The bag stays parked; only the crop moves below its opening.
    const travel=Math.min(cursor,checkpoint);
    if(discountRef.current)discountRef.current.dataset.active=String(cursor>=firstCheckpoint-20);
    const moving=Math.abs(target-cursor)>.1;
@@ -168,27 +153,34 @@ export default function EditorialThread(){
    motionRef.current={cursor,height:geometry.h};
    let modelMoving=false;
    if(model){
-    const eased=pack*pack*(3-2*pack);
-    const [width,height]=sizeModel(box);
-    const approachDistance=Math.min(240,Math.max(180,box.height*modelScale));
-    const approach=Math.max(0,Math.min(1,(travel-checkpoint+approachDistance)/approachDistance));
-    const approachEase=approach*approach*(3-2*approach);
-    const arrivalScale=1-.28*approachEase;
-    // Dock the garment above the actual bag mouth, then lower it into the body.
-    // Both targets follow the parked bag when its title alignment changes.
-    const mouthY=checkpoint+geometry.bag.offset+geometry.bag.height*.38;
-    const dockY=mouthY-box.height*modelScale*.72*.38;
-    const insideY=checkpoint+geometry.bag.offset+geometry.bag.height*.64;
-    const drop=(dockY-checkpoint)*approachEase+(insideY-dockY)*eased;
-    model.viewer.canvas.style.transform=`translate3d(${x-originX}px,${y+centerOffset*enter+drop}px,0) rotate(${7+bend*.9}deg) scale(${arrivalScale*(1-eased*.25)})`;
-    model.viewer.canvas.style.opacity=String(1-Math.max(0,(eased-.85)/.15));model.viewer.canvas.style.pointerEvents=eased<.95?'auto':'none';
-    if(eased<1){
+    const approach=Math.max(0,Math.min(1,(travel-checkpoint+200)/200));
+    const ease=approach*approach*approach*(approach*(approach*6-15)+10);
+    const docked=!!slot&&(media.matches||cursor>=checkpoint-.5);
+    const canvas=model.viewer.canvas;
+    let width,height;
+    if(docked){
+     if(canvas.parentElement!==slot)slot.appendChild(canvas);
+     const ratio=Math.min(devicePixelRatio||1,1.75);
+     canvas.style.width='100%';canvas.style.height='100%';canvas.style.left='0';canvas.style.top='0';canvas.style.transform='none';
+     width=Math.max(1,Math.round(slot.offsetWidth*ratio));height=Math.max(1,Math.round(slot.offsetHeight*ratio));
+    }else{
+     if(canvas.parentElement!==anchor)anchor.appendChild(canvas);
+     [width,height]=sizeModel(box);
+     const targetScale=slot?slot.offsetWidth/(box.width*modelScale):1;
+     const scale=1+(targetScale-1)*ease;
+     const liveSlot=slot?.getBoundingClientRect();
+     const finalX=liveSlot?x+(liveSlot.left+liveSlot.width/2-root.left-x)*ease:x;
+     const finalY=liveSlot?y+(liveSlot.top+liveSlot.height/2-root.top-geometry.top-y)*ease:y;
+     canvas.style.transform=`translate3d(${finalX-originX}px,${finalY+centerOffset*enter}px,0) rotate(${(7+bend*.9)*(1-ease)}deg) scale(${scale})`;
+    }
+    canvas.style.opacity='1';canvas.style.pointerEvents=docked?'none':'auto';
+    {
      model.spin.update(Math.min(1/30,elapsed/1000));
      modelMoving=model.viewer.render(width,height,time,x,y,model.spin.angle+transitSpin(travel,firstCheckpoint,checkpoint));
      modelMoving||=model.spin.dragging||Math.abs(model.spin.velocity)>.001||Math.abs(model.spin.target-model.spin.angle)>.001;
     }
    }
-   if(moving||holding||Math.abs(bend)>.05||modelMoving)frame=requestAnimationFrame(draw);
+   if(moving||Math.abs(bend)>.05||modelMoving)frame=requestAnimationFrame(draw);
   };
   const update=()=>{if(!frame){previousTime=0;frame=requestAnimationFrame(draw);}};
   const spinMove=()=>{if(model?.spin.dragging)update();};
@@ -196,5 +188,5 @@ export default function EditorialThread(){
   window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);media.addEventListener("change",update);draw();
   return()=>{cancelAnimationFrame(frame);model?.viewer.canvas.removeEventListener('pointerdown',update);window.removeEventListener('pointermove',spinMove);window.removeEventListener('pointerup',spinMove);document.removeEventListener('visibilitychange',update);model?.viewer.canvas.remove();window.removeEventListener("scroll",update);window.removeEventListener("resize",update);media.removeEventListener("change",update);shirt.style.transform="";shirt.style.visibility="";};
  },[geometry,modelReady]);
- return <div ref={ref} className="editorial-thread">{geometry&&<svg style={{top:geometry.top,height:geometry.h}} viewBox={`0 0 ${geometry.w} ${geometry.h}`} width="100%" fill="none"><path ref={pathRef} d={geometry.d} stroke="none" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{geometry.checkpoints.map((point,index)=>(index===0||index===3)&&<circle key={index} cx={point.x} cy={point.y} r="5" fill="none"/>)}</svg> }{geometry&&<span ref={discountRef} className="thread-discount-tag" data-active="false" style={{top:geometry.top+(geometry.discount?.y??geometry.checkpoints[3].y)-16,left:geometry.discount?.x??geometry.checkpoints[3].x}}>50% off</span>}{geometry&&<div className="thread-checkpoint-bag" style={{top:geometry.top+geometry.checkpoints[0].y+geometry.bag.offset,left:geometry.checkpoints[0].x-geometry.bag.width/2,width:geometry.bag.width,height:geometry.bag.height}}><img className="thread-bag-back" src="/assets/final/sava-paper-bag-shirts.webp" alt="Sava shopping bag"/><img className="thread-bag-front" src="/assets/final/sava-paper-bag-shirts.webp" alt="" aria-hidden="true"/></div>}</div>;
+ return <div ref={ref} className="editorial-thread">{geometry&&<svg style={{top:geometry.top,height:geometry.h}} viewBox={`0 0 ${geometry.w} ${geometry.h}`} width="100%" fill="none"><path ref={pathRef} d={geometry.d} stroke="none" strokeWidth="1.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>{geometry.checkpoints.map((point,index)=>(index===0||index===3)&&<circle key={index} cx={point.x} cy={point.y} r="5" fill="none"/>)}</svg> }{geometry&&<span ref={discountRef} className="thread-discount-tag" data-active="false" style={{top:geometry.top+(geometry.discount?.y??geometry.checkpoints[3].y)-16,left:geometry.discount?.x??geometry.checkpoints[3].x}}>50% off</span>}</div>;
 }

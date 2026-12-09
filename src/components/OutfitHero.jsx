@@ -180,7 +180,7 @@ const fontCss = (f, fallback, weight) => {
     !showGender || !x.fit || x.fit === "any" || x.fit === gender;
   const lists = useMemo(
     () => ({
-      tops: (tops || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
+      tops: [...(props.pathCropSlot ? [{id:"path-crop",name:"Turquoise Crop Top",price:99,fit:"any",pathCrop:true,image:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}] : []), ...(tops || []).filter((x) => x && srcOf(x.image) && fitOk(x))],
       bottoms: (bottoms || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
       shoes: (shoes || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
     }),
@@ -763,6 +763,7 @@ const fontCss = (f, fallback, weight) => {
               {
                 "data-row": r,
                 "data-idx": i,
+                className: it.pathCrop ? "outfit-path-slot" : undefined,
                 ref: (n) => {
                   itemRefs.current[r][i] = n;
                 },
@@ -777,7 +778,7 @@ const fontCss = (f, fallback, weight) => {
                   visibility: "hidden",
                   ...(isStatic ? staticPose(r, i) : {}),
                 },
-                children: /*#__PURE__*/ _jsx("img", {
+                children: it.pathCrop ? null : /*#__PURE__*/ _jsx("img", {
                   src: srcOf(it.image),
                   srcSet:
                     typeof it.image === "object" && it.image

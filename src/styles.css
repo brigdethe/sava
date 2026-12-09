@@ -2070,3 +2070,7 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 .statement-marquee { background:linear-gradient(to bottom,transparent 50%,#ffd5c2 50%); }
 
 .statement-marquee-band.is-reversed { padding-block:clamp(14px,1.8vw,30px); }
+
+/* Experiment: the travelling garment joins a real slot in the outfit row. */
+.seasonal-outfit-section { padding-block:24px; }
+.outfit-path-slot > .shirt-thread-model { z-index:1; cursor:grab; }

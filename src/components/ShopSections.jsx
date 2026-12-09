@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 
 const imagePath = name => (name.startsWith("/") || name.startsWith("https://")) ? name : `/assets/ecom/shop/${name}.png`;
 export function SeasonalDrop() {
-  return <section id="seasonal" className="seasonal-section seasonal-outfit-section" aria-labelledby="seasonal-title">
-    <h2 id="seasonal-title" className="seasonal-section-title">Seasonal Drops</h2>
-    <div id="outfits" className="seasonal-outfits"><OutfitHero shoes={[]} backgroundColor="transparent" showFlavourName={false} autoShuffle={0} topInset={0} topSpace={24} topSpaceMobile={24} lookScale={1.15} footerMode={true} /></div>
+  return <section id="seasonal" className="seasonal-section seasonal-outfit-section" aria-label="Seasonal outfits">
+    <div id="outfits" className="seasonal-outfits"><OutfitHero pathCropSlot intro={false} shoes={[]} backgroundColor="transparent" showFlavourName={false} autoShuffle={0} topInset={0} topSpace={24} topSpaceMobile={24} lookScale={1.15} footerMode={true} /></div>
   </section>;
 }
 const categories = [
