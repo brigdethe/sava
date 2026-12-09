@@ -1,0 +1,76 @@
+/* Animate header pieces, never the ancestor of the fixed menu/backdrop. */
+.capsule-navigation > :is(.capsule-site-logo, .desktop-category-shell),
+.capsule-navigation .capsule-header-actions > :not(.capsule-toggle) {
+  transition: opacity 180ms ease, translate 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.capsule-navigation.is-scroll-hidden > :is(.capsule-site-logo, .desktop-category-shell),
+.capsule-navigation.is-scroll-hidden .capsule-header-actions > :not(.capsule-toggle) {
+  opacity: 0;
+  translate: 0 -12px;
+  pointer-events: none;
+}
+@media (min-width: 810px) {
+  .capsule-navigation .capsule-header-actions > .capsule-toggle {
+    transition: opacity 180ms ease, translate 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .capsule-navigation.is-scroll-hidden .capsule-header-actions > .capsule-toggle {
+    opacity: 0;
+    translate: 0 -12px;
+    pointer-events: none;
+  }
+}
+@media (max-width: 809px) {
+  /* The bottom menu bubble remains reachable; only the top controls retreat. */
+  .capsule-navigation > .capsule-site-logo,
+  .capsule-navigation > .capsule-header-actions { position: fixed; }
+
+  /* A shared square border box prevents the older 36 × 44 mobile ovals. */
+  .capsule-navigation .capsule-header-actions > :is(a, button):not(.capsule-toggle),
+  .capsule-navigation .capsule-bag-icon > :is(a, button) {
+    box-sizing: border-box;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    min-height: 44px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 10px !important;
+    place-items: center;
+    line-height: 1;
+  }
+  .capsule-navigation .capsule-bag-icon { flex-shrink: 0; }
+  .capsule-navigation .capsule-header-actions > .capsule-toggle {
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+    padding: 6px;
+    justify-content: center;
+  }
+  .capsule-navigation .capsule-toggle-icon { flex: 0 0 36px; aspect-ratio: 1; }
+  .capsule-navigation .mobile-bottom-nav > :is(a, button) {
+    box-sizing: border-box;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    aspect-ratio: 1;
+    justify-self: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+  .capsule-navigation :is(.capsule-header-actions, .mobile-bottom-nav) svg { flex-shrink: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capsule-navigation > :is(.capsule-site-logo, .desktop-category-shell),
+  .capsule-navigation .capsule-header-actions > :not(.capsule-toggle),
+  .capsule-navigation .capsule-header-actions > .capsule-toggle {
+    transition: none;
+    translate: none !important;
+  }
+}

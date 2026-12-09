@@ -1,0 +1,157 @@
+/* Quiet control feedback. Keep the editorial motion and animated shop pills intact. */
+:root {
+  --control-ease: cubic-bezier(.22, 1, .36, 1);
+  --control-time: 180ms;
+}
+
+/* Add outfit: keep the tag's measured width, swap only its local label. */
+#outfits .outfit-add-labels { display: inline-grid; position: relative; }
+#outfits .outfit-add-idle { opacity: 1; transform: translateY(0); }
+#outfits .outfit-add-confirmation {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(4px);
+}
+#outfits :is(.outfit-add-idle, .outfit-add-confirmation) {
+  transition: opacity 160ms ease, transform 220ms var(--control-ease);
+  pointer-events: none;
+}
+#outfits .outfit-add.is-added .outfit-add-idle { opacity: 0; transform: translateY(-4px); }
+#outfits .outfit-add.is-added .outfit-add-confirmation { opacity: 1; transform: translateY(0); }
+#outfits .outfit-add:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+.outfit-add-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #outfits :is(.outfit-add-idle, .outfit-add-confirmation),
+  #outfits .outfit-add.is-added :is(.outfit-add-idle, .outfit-add-confirmation) {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Restore keyboard orientation where the base stylesheet suppresses outlines. */
+:is(.shop-page, .cart-page, .capsule-navigation, .holiday-product-info)
+  :is(button, a, summary, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.product-listing .listing-photo:focus-visible { outline-offset: -4px; }
+.shop-search:has(input:focus-visible),
+.listing-search:has(input:focus-visible) {
+  outline: 2px solid #17140f;
+  outline-offset: 3px;
+}
+.shop-search input:focus-visible,
+.listing-search input:focus-visible { outline: none; }
+.listing-filter-dialog input:focus-visible { outline-color: #fff; }
+.listing-filter-heading button:focus-visible { outline-color: #fff; }
+
+/* Small, reversible feedback for choices and utility controls. */
+:is(.holiday-product-save, .holiday-product-colors button,
+  .listing-chips button, .filter-chips button, .filter-grid-options button,
+  .listing-density button, .listing-filter, .listing-filter-actions button,
+  .listing-filter-heading button, .cart-quantity button, .cart-item-title button,
+  .cart-promo button, .cart-checkout > button, .pd-sizes button, .pd-bar-sizes button) {
+  transition: color var(--control-time) ease,
+    background-color var(--control-time) ease,
+    border-color var(--control-time) ease,
+    opacity var(--control-time) ease,
+    transform var(--control-time) var(--control-ease);
+}
+:is(.holiday-product-save, .holiday-product-colors button,
+  .listing-chips button, .filter-chips button, .filter-grid-options button,
+  .listing-density button, .listing-filter, .listing-filter-actions button,
+  .listing-filter-heading button, .cart-quantity button, .cart-item-title button,
+  .cart-promo button, .cart-checkout > button, .pd-sizes button, .pd-bar-sizes button):not(:disabled):active {
+  transform: scale(.96);
+  transition-duration: 70ms;
+}
+.holiday-product-save { border-radius: 50%; }
+.holiday-product-save svg { transition: transform 220ms var(--control-ease); }
+/* A settled fill is sufficient confirmation; avoid the previous elastic heart pop. */
+.holiday-product-save[aria-pressed="true"] svg { animation: none; }
+.holiday-product-colors button { position: relative; }
+.holiday-product-colors button::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 28px;
+  transform: translateY(-50%);
+}
+
+/* The icon leads navigation without shifting the menu's text or hit area. */
+.capsule-submenu-back > span,
+.shop-category-list button > svg,
+.mobile-bottom-nav :is(a, button) > svg {
+  transition: transform 220ms var(--control-ease), opacity var(--control-time) ease;
+}
+.mobile-bottom-nav :is(a, button):not(:disabled):active > svg { transform: scale(.9); }
+.capsule-submenu-items a { transition: color var(--control-time) ease; }
+
+/* Disclosures keep their native semantics and immediate, interruptible behavior. */
+.filter-group summary::after,
+.pd-editorial .pd-accordions summary::after {
+  content: "+";
+  transform: rotate(0);
+  transition: transform 220ms var(--control-ease);
+}
+.filter-group[open] summary::after,
+.pd-editorial .pd-accordions details[open] summary::after {
+  content: "+";
+  transform: rotate(45deg);
+}
+.cart-promo input:focus-visible { outline: 2px solid #17140f; outline-offset: 2px; }
+.cart-quantity button { min-width: 24px; min-height: 24px; align-items: center; justify-content: center; border-radius: 50%; }
+.cart-quantity output, .cart-item-bottom > span { font-variant-numeric: tabular-nums; }
+.cart-quantity button:disabled { cursor: default; }
+
+@media (hover: hover) and (pointer: fine) {
+  .holiday-product-save:hover { background-color: #17140f0a; }
+  .holiday-product-save:hover svg { transform: scale(1.08); }
+  .holiday-product-colors button:hover { transform: scale(1.12); }
+  .holiday-product-colors button:active { transform: scale(.96); }
+  .listing-chips button:not([aria-pressed="true"]):hover,
+  .listing-density button:not([aria-pressed="true"]):hover,
+  .cart-quantity button:not(:disabled):hover { background-color: #17140f0d; }
+  .filter-chips button:not([aria-pressed="true"]):hover { border-color: #fff; background-color: #ffffff12; }
+  .listing-filter:hover, .cart-item-title button:hover { opacity: .6; }
+  .capsule-submenu-back:hover > span { transform: translateX(-3px); }
+  .shop-category-list button:hover > svg { transform: translateX(3px); }
+  .mobile-bottom-nav :is(a, button):not(:disabled):hover > svg { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.holiday-product-save, .holiday-product-save svg, .holiday-product-colors button,
+    .listing-chips button, .filter-chips button, .filter-grid-options button,
+    .listing-density button, .listing-filter, .listing-filter-actions button,
+    .listing-filter-heading button, .cart-quantity button, .cart-item-title button,
+    .cart-promo button, .cart-checkout > button, .pd-sizes button, .pd-bar-sizes button,
+    .capsule-submenu-back > span, .shop-category-list button > svg,
+    .mobile-bottom-nav :is(a, button) > svg, .capsule-submenu-items a,
+    .filter-group summary::after, .pd-editorial .pd-accordions summary::after) {
+    transition: none;
+  }
+  :is(.holiday-product-save, .holiday-product-save svg, .holiday-product-colors button,
+    .listing-chips button, .filter-chips button, .filter-grid-options button,
+    .listing-density button, .listing-filter, .listing-filter-actions button,
+    .listing-filter-heading button, .cart-quantity button, .cart-item-title button,
+    .cart-promo button, .cart-checkout > button, .pd-sizes button, .pd-bar-sizes button,
+    .capsule-submenu-back > span, .shop-category-list button > svg,
+    .mobile-bottom-nav :is(a, button) > svg) { transform: none !important; }
+}

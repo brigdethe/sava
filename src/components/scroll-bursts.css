@@ -1,0 +1,67 @@
+.scroll-bursts {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scroll-bursts path,
+.listing-loop path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scroll-burst-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* Local reveal prevents future colors leaking through an earlier crossing. */
+.scroll-burst-color {
+  stroke-dasharray:1;
+  stroke-dashoffset:clamp(0, calc((var(--chunk-end) - var(--burst-progress, 0)) / var(--chunk-span)), 1);
+}
+
+.scroll-burst-edge { stroke-width: clamp(38px, 3.8vw, 62px); }
+.scroll-burst-title { stroke-width: 3px; }
+
+/* The scene isolates this negative layer above its own scene background. */
+[data-loop-word] { white-space: nowrap; }
+
+@media(max-width:809px) {
+  .scroll-burst-edge { stroke-width: clamp(22px, 6vw, 34px); }
+  .scroll-burst-title { stroke-width: 2.5px; }
+}
+
+.listing-grid--loops {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Match the white already behind the transparent cards and lazy promo image. */
+.listing-grid--loops > .listing-card,
+.listing-grid--loops > .listing-promo-slot { background-color: #fff; }
+
+.listing-loops {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.listing-loop {
+  display: block;
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+}
+
+.listing-loop .scroll-burst-reveal {
+  stroke-dashoffset: calc(1 - var(--burst-progress, 0));
+  opacity: 1;
+}

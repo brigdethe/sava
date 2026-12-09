@@ -1,0 +1,208 @@
+/* Five editorial category cards: split outer rows, full-width women in the middle. */
+.categories-editorial.categories-five-card-layout .category-card-stack {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--category-card-height, 320px));
+  gap: 8px;
+  min-width: 0;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-card {
+  grid-column: auto;
+  grid-row: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(18px, 1.7vw, 30px);
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-men {
+  grid-column: 1;
+  grid-row: 1;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-shirts {
+  grid-column: 2;
+  grid-row: 1;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-women {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-everyone {
+  grid-column: 1;
+  grid-row: 3;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  > .category-zipups {
+  grid-column: 2;
+  grid-row: 3;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-copy
+  > p {
+  font-size: 10px;
+  margin-bottom: 14px;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-copy
+  > h3 {
+  max-width: 70%;
+  font-size: clamp(24px, 2vw, 34px);
+  line-height: 1.08;
+  margin-bottom: 20px;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-card-wide
+  .category-copy
+  > h3 {
+  max-width: 56%;
+  font-size: clamp(28px, 2.6vw, 44px);
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-card
+  > img {
+  left: auto;
+  width: auto;
+  max-width: none;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-men
+  > img {
+  height: 115%;
+  right: 0;
+  top: 4%;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-shirts
+  > img {
+  height: 100%;
+  right: 0;
+  top: 14%;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-women
+  > img {
+  height: 180%;
+  right: 0;
+  top: 0;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-everyone
+  > img {
+  height: 125%;
+  right: 0;
+  top: 2%;
+}
+.categories-editorial.categories-five-card-layout
+  .category-card-stack
+  .category-zipups
+  > img {
+  height: 100%;
+  right: 0;
+  top: 34%;
+}
+@media (max-width: 809px) {
+  .categories-editorial.categories-five-card-layout .categories-grid {
+    display: block;
+    height: auto;
+  }
+  .categories-editorial.categories-five-card-layout .category-card-stack {
+    grid-template-rows: repeat(3, 280px);
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    > .category-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-copy
+    > p {
+    font-size: 9px;
+    margin-bottom: 12px;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-copy
+    > h3 {
+    max-width: 100%;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-copy
+    > .shop-button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-card-wide
+    .category-copy
+    > h3 {
+    max-width: 42%;
+    font-size: 26px;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-men
+    > img {
+    height: 100%;
+    right: 0;
+    top: 38%;
+}
+
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-shirts
+    > img {
+    height: 78%;
+    right: 0;
+    top: 49%;
+}
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-women
+    > img {
+    height: 145%;
+    right: -20%;
+    top: 0;
+  }
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-everyone
+    > img {
+    height: 105%;
+    right: 0;
+    top: 42%;
+}
+  .categories-editorial.categories-five-card-layout
+    .category-card-stack
+    .category-zipups
+    > img {
+    height: 78%;
+    right: 0;
+    top: 50%;
+}
+}

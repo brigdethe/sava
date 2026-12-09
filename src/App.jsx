@@ -1,166 +1,204 @@
+import NextSection from "./components/NextSection.jsx";
+import CropShowcase from "./components/CropShowcase.jsx";
 import EditorialThread from "./components/EditorialThread.jsx";
 import StatementMarquee from "./components/StatementMarquee.jsx";
-import WishlistPage from "./components/WishlistPage.jsx";
 import { installNavigation } from "./lib/navigation.js";
-import CartPage from "./components/CartPage.jsx";
-import ShopPage from "./components/ShopPage.jsx";
-import { RulerCarousel } from "./components/ui/ruler-carousel.jsx";
 import CapsuleMenu from "./components/CapsuleMenu.jsx";
 import BrandStatement from "./components/BrandStatement.jsx";
 import Footer from "./components/Footer.jsx";
-import AccessoriesBanner from "./components/AccessoriesBanner.jsx";
-import { useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { SeasonalDrop, ShopCategories } from "./components/ShopSections.jsx";
 import EditorialHero from "./components/EditorialHero.jsx";
-import { BagButton } from "./components/Bag.jsx";
 import Preloader from "./components/Preloader.jsx";
 import { outfitHeroProps } from "./data/hero.js";
+import { imageAsset } from "./lib/imageAssets.js";
+import { createRouteLoader } from "./lib/routeLoader.js";
+import { createStartupGate, prepareStartupRoute, startupRoute, waitForStartupImages } from "./lib/startupReadiness.js";
 
-const links = [
-  ["Shop", "#categories"],
-  ["New in", "#seasonal"],
-  ["Looks", "#outfits"],
-];
+// Keep the later homepage sections saved while the next section is explored.
+const SHOW_LOWER_HOME_SECTIONS = false;
+const loadRoute = createRouteLoader({
+  shop: () => import("./components/ShopPage.jsx"),
+  cart: () => import("./components/CartPage.jsx"),
+  wishlist: () => import("./components/WishlistPage.jsx"),
+});
+const ShopPage = lazy(() => loadRoute("shop"));
+const CartPage = lazy(() => loadRoute("cart"));
+const WishlistPage = lazy(() => loadRoute("wishlist"));
+const AccessoriesBanner = lazy(() => import("./components/AccessoriesBanner.jsx"));
+const RulerCarousel = lazy(() => import("./components/ui/ruler-carousel.jsx")
+  .then(module => ({ default: module.RulerCarousel })));
+const reelImages = outfitHeroProps.tops.slice(0, 6).map(item => item.image);
+const sceneBackgrounds = {
+  "--dressing-room-image": `url("${imageAsset("/assets/final/outfit-dressing-room.webp", 1600)}")`,
+  "--dressing-room-mobile-image": `url("${imageAsset("/assets/final/outfit-dressing-room-mobile.webp", 960)}")`,
+  "--story-services-image": `url("${imageAsset("/assets/final/sava-neutral-boutique-display.webp", 1600)}")`,
+  "--story-services-mobile-image": `url("${imageAsset("/assets/final/sava-neutral-boutique-display.webp", 960)}")`,
+  "--story-faq-image": `url("${imageAsset("/assets/final/sava-mannequin-dress-display.webp", 1600)}")`,
+  "--story-faq-mobile-image": `url("${imageAsset("/assets/final/sava-mannequin-dress-display.webp", 960)}")`,
+};
 
-function Navigation() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const toggle = useRef(null);
-  const nav = useRef(null);
+function RouteLoading({ kind }) {
+  return <main aria-busy="true" style={{ minHeight: "100svh", padding: "100px 24px", fontFamily: "var(--font-sava)" }}>
+    <p role="status">Loading {kind === "shop" ? "the shop" : kind === "cart" ? "your bag" : "your wishlist"}…</p>
+  </main>;
+}
 
+class RouteBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main style={{ minHeight: "100svh", padding: "100px 24px", fontFamily: "var(--font-sava)" }}>
+      <p role="alert">This page couldn’t load. Refresh to try again.</p>
+      <button type="button" onClick={() => location.reload()}>Refresh page</button>
+    </main>;
+  }
+}
+
+function RouteCommit({ navigation, children }) {
   useEffect(() => {
-    if (!menuOpen) return;
-    const dismiss = (event) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    const outside = (event) => {
-      if (!nav.current?.contains(event.target)) setMenuOpen(false);
-    };
-    document.addEventListener("keydown", dismiss);
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      document.removeEventListener("keydown", dismiss);
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [menuOpen]);
-
-  return (
-    <header className="site-header">
-      <nav
-        ref={nav}
-        className={`navigation${menuOpen ? " is-open" : ""}`}
-        aria-label="Main navigation"
-      >
-        <div className="navigation-row">
-          <a className="wordmark" href="#hero" aria-label="SavaKlodin home">
-            SavaKlodin
-          </a>
-          <div className="desktop-links">
-            {links.map(([label, path]) => (
-              <a key={label} href={path}>
-                {label}
-              </a>
-            ))}
-          </div>
-          <div className="navigation-actions">
-            <a
-              className="icon-button search-link"
-              href="#hero"
-              aria-label="Search the collection"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <circle cx="10.8" cy="10.8" r="6.3" />
-                <path d="m15.4 15.4 4.1 4.1" />
-              </svg>
-            </a>
-            <BagButton emptyLink="#hero" />
-            <button
-              ref={toggle}
-              className="icon-button menu-toggle"
-              type="button"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              <span className="menu-bar" aria-hidden="true" />
-              <span className="menu-bar" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-        <div
-          id="mobile-navigation"
-          className="mobile-menu"
-          inert={menuOpen ? undefined : ""}
-          aria-hidden={!menuOpen}
-        >
-          <div className="mobile-links">
-            {links.map(([label, path]) => (
-              <a key={label} href={path} onClick={() => setMenuOpen(false)}>
-                {label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </nav>
-    </header>
-  );
+    // A cold chunk can mount after installNavigation's normal restoration frames.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (location.hash === navigation.route) window.scrollTo(0, navigation.scroll ?? 0);
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [navigation]);
+  return children;
 }
 
 export default function App() {
+  const introScene = useRef(null);
   const [introDone, setIntroDone] = useState(false);
-  const [assetsReady, setAssetsReady] = useState(false);
+  const [navigation, setNavigation] = useState(() => ({
+    route: location.hash,
+    scroll: history.state?.savaScroll,
+  }));
+  const [readyNavigation, setReadyNavigation] = useState(null);
+  const imageCache = useRef(new Map());
+  const route = navigation.route;
+  const kind = startupRoute(route);
+
+  useEffect(() => installNavigation(hash => {
+    const scroll = history.state?.savaScroll;
+    setNavigation(current => current.route === hash ? current : { route: hash, scroll });
+  }), []);
+
   useEffect(() => {
-    let cancelled=false;
-    const loadImage=src=>new Promise(resolve=>{
-      const image=new Image();
-      const finish=()=>resolve();
-      image.onload=()=>image.decode().catch(()=>{}).then(finish);
-      image.onerror=finish;
-      image.src=src;
+    if (introDone) return;
+    let disposed = false;
+    let frame = 0;
+    let waitingForLayout = false;
+    let finishLayout;
+    const isCurrent = () => !disposed && location.hash === route;
+    const gate = createStartupGate(ready => {
+      if (isCurrent()) setReadyNavigation(ready ? navigation : null);
     });
-    const pageImages=Array.from(document.images);
-    const decodedImages=pageImages.map(image=>{
-      image.loading="eager";
-      return image.decode().catch(()=>{});
+    const fonts = Promise.resolve(document.fonts?.ready).catch(() => {});
+    const preparation = Promise.allSettled([
+      loadRoute(kind),
+      prepareStartupRoute(route, {
+        fonts,
+        preloadCrop: () => import("./lib/garments/CropRenderer.js").then(({ preloadCrop }) => preloadCrop()),
+      }),
+    ]);
+
+    const collect = () => {
+      if (!isCurrent()) return;
+      const anchor = kind === "home" ? document.getElementById(route.slice(1)) : null;
+      // Prefer the actual viewport and also cover an intended restoration if it
+      // has yet to run. Sticky sections are sampled again after the scroll.
+      const offset = scrollY === 0
+        ? navigation.scroll ?? anchor?.getBoundingClientRect().top ?? 0
+        : 0;
+      return waitForStartupImages({
+        marked: document.querySelectorAll("img[data-startup-image]"),
+        page: Array.from(document.querySelectorAll("main img:not([data-startup-skip]), footer img")),
+        backgrounds: Array.from(document.querySelectorAll("main [data-startup-background]")),
+        viewport: { width: innerWidth, height: innerHeight, offset },
+        cache: imageCache.current,
+        readBackground: element => getComputedStyle(element).backgroundImage,
+        loadBackground: src => {
+          const image = new Image();
+          image.src = src;
+          return image.decode();
+        },
+      });
+    };
+
+    const sample = () => {
+      if (waitingForLayout || !isCurrent()) return;
+      waitingForLayout = true;
+      gate.wait(async () => {
+        // A direct commerce link must mount its lazy page before we sample its
+        // visible images. Cached home preparation still follows the same frames.
+        await preparation;
+        if (!isCurrent()) return;
+        await new Promise(resolve => {
+          finishLayout = resolve;
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+              frame = 0;
+              waitingForLayout = false;
+              resolve();
+            });
+          });
+        });
+        const images = collect();
+        const afterFonts = document.fonts?.status === "loading" ? fonts.then(collect) : null;
+        await Promise.allSettled([images, afterFonts]);
+      });
+    };
+    sample();
+    window.addEventListener("scroll", sample, { passive: true });
+    window.addEventListener("resize", sample);
+    return () => {
+      disposed = true;
+      gate.dispose();
+      cancelAnimationFrame(frame);
+      finishLayout?.();
+      window.removeEventListener("scroll", sample);
+      window.removeEventListener("resize", sample);
+    };
+  }, [navigation, kind, route, introDone]);
+  useEffect(() => {
+    const scene = introScene.current;
+    if (!scene) return;
+    const observer = new ResizeObserver(([entry]) => {
+      scene.style.setProperty("--intro-height", `${entry.borderBoxSize?.[0]?.blockSize ?? scene.offsetHeight}px`);
     });
-    const urls=new Set(pageImages.map(image=>image.currentSrc||image.src).filter(Boolean));
-    // Include CSS backgrounds and lazy images without forcing the page to scroll.
-    document.querySelectorAll('main *,footer *').forEach(element=>{
-      const background=getComputedStyle(element).backgroundImage;
-      for(const match of background.matchAll(/url\(["']?([^"')]+)["']?\)/g))urls.add(match[1]);
-    });
-    const crop=import("./lib/garments/CropRenderer.js").then(({preloadCrop})=>preloadCrop());
-    Promise.allSettled([document.fonts.ready,crop,...decodedImages,...Array.from(urls,loadImage)])
-      .then(()=>{if(!cancelled)setAssetsReady(true);});
-    return()=>{cancelled=true;};
-  }, []);
-  const [route, setRoute] = useState(location.hash);
-  useEffect(() => installNavigation(setRoute), []);
-  const isShop = route.startsWith("#shop");
-  const isCart = route === "#cart";
-  const isWishlist = route === "#wishlist";
+    observer.observe(scene);
+    return () => observer.disconnect();
+  }, [route]);
+  const isCart = kind === "cart";
+  const isWishlist = kind === "wishlist";
   return (
     <>
-      {!introDone && <Preloader ready={assetsReady} onComplete={() => setIntroDone(true)} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />}
+      {!introDone && <Preloader ready={readyNavigation === navigation} onComplete={() => setIntroDone(true)} brand="Sava" images={reelImages} />}
       <CapsuleMenu />
-      {isWishlist ? <WishlistPage /> : isCart ? <CartPage /> : isShop ? <ShopPage key={route} /> : <main className="landing-main">
+      {kind !== "home" ? <RouteBoundary key={route}>
+        <Suspense fallback={<RouteLoading kind={kind} />}>
+          <RouteCommit navigation={navigation}>
+            {isWishlist ? <WishlistPage /> : isCart ? <CartPage /> : <ShopPage key={route} />}
+          </RouteCommit>
+        </Suspense>
+      </RouteBoundary> : <main className="landing-main" style={sceneBackgrounds}>
+        <div ref={introScene} className="landing-intro">
         <EditorialHero ready={introDone} />
         <BrandStatement />
         <StatementMarquee />
         <SeasonalDrop />
-        <AccessoriesBanner />
-        <ShopCategories />
-        <RulerCarousel />
+        {SHOW_LOWER_HOME_SECTIONS && <Suspense fallback={null}>
+          <AccessoriesBanner />
+          <ShopCategories />
+          <RulerCarousel />
+        </Suspense>}
         <EditorialThread />
+        </div>
+        <NextSection />
+        <CropShowcase />
       </main>}
       {!isCart && !isWishlist && <Footer />}
     </>

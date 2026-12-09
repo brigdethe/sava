@@ -1,9 +1,11 @@
-import { ShoppingBag } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 // Adapted from SevenDesign’s Scoop template for Framer.
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { outfitHeroProps } from "../data/hero.js";
-import { addToBag } from "./Bag.jsx";
+import { addToBag, readBag } from "./Bag.jsx";
+import { createOutfitScheduler } from "../lib/outfitScheduler.js";
+import { responsiveImage } from "../lib/imageAssets.js";
 const srcOf = (img) =>
   typeof img === "string"
     ? img
@@ -69,20 +71,20 @@ const fontCss = (f, fallback, weight) => {
   H,
   p,
 ) {
-  const narrow = W < 640;
-  const mobileScale = narrow ? 0.84 : 1;
+  const narrow = W < 810;
+  const mobileScale = narrow && !p.footerMode ? 0.84 : 1;
   const top = Math.max(
     H * clamp(p.topInset ?? 0.1, 0, 0.4),
     narrow ? (p.topSpaceMobile ?? 92) : (p.topSpace ?? 112),
   );
-  const bottom = p.showBar === false ? H * 0.04 : p.footerMode ? (narrow ? 192 : 172) : narrow ? 132 : 112;
+  const bottom = p.showBar === false ? H * 0.04 : p.footerMode ? 136 : narrow ? 132 : 112;
   const available = Math.max(120, H - top - bottom);
   const U = Math.min(available, available * clamp(p.lookScale ?? 1, 0.5, 1.3) * mobileScale);
   const y0 = top + (H - top - bottom - U) / 2;
   const s = clamp(p.spacing ?? 1, 0.6, 1.8);
   if (row === "tops") {
     const h = U * (p.footerMode ? 0.46 : 0.42);
-    const w = Math.min(h * 0.92, W * (narrow ? 0.46 * mobileScale : 0.3));
+    const w = Math.min(h * 0.92, W * (narrow ? (p.footerMode ? 0.58 : 0.46 * mobileScale) : 0.3));
     return {
       cy: y0 + h / 2,
       w,
@@ -93,7 +95,7 @@ const fontCss = (f, fallback, weight) => {
   }
   if (row === "bottoms") {
     const h = U * (p.footerMode ? 0.54 : 0.47);
-    const w = Math.min(h * 0.7, W * (narrow ? 0.36 * mobileScale : 0.26));
+    const w = Math.min(h * 0.7, W * (narrow ? (p.footerMode ? 0.48 : 0.36 * mobileScale) : 0.26));
     return {
       cy: y0 + U * (p.footerMode ? 0.43 : 0.385) + h / 2,
       w,
@@ -127,15 +129,14 @@ const fontCss = (f, fallback, weight) => {
   const persp = R * 2.6 + 400;
   const sc = persp / (persp - z);
   const ad = Math.abs(d);
-  const scale = sc * (ad < 1 ? 1 - 0.3 * ad : 0.7 - 0.06 * (ad - 1));
+  const scale = sc * (p.footerMode
+    ? (ad < 1 ? 1 - 0.16 * ad : Math.max(0, 0.84 - 0.06 * (ad - 1)))
+    : (ad < 1 ? 1 - 0.3 * ad : 0.7 - 0.06 * (ad - 1)));
   const op = vis
     ? clamp(1.25 - ad * 0.22, 0, 1) * clamp((1.45 - Math.abs(th)) / 0.25, 0, 1)
     : 0;
-  const blur =
-    clamp(ad, 0, 2.5) * (p.sideBlur ?? 2.4) +
-    clamp(Math.abs(vel) * 0.32, 0, 5.5);
   const rot = -th * 22;
-  return { x, scale, op, blur, rot, z: Math.round(100 - ad * 10) };
+  return { x, scale, op, rot, z: Math.round(100 - ad * 10) };
 }
 /* ---------------------------------------------------------------- component */ export default function OutfitHero(
   overrides,
@@ -164,6 +165,11 @@ const fontCss = (f, fallback, weight) => {
     style,
   } = props;
   const isStatic = typeof window === "undefined";
+  const [outfitAdded, setOutfitAdded] = useState(false);
+  const [outfitNotice, setOutfitNotice] = useState("");
+  const outfitConfirmTimer = useRef(null);
+  const outfitAddCount = useRef(0);
+  useEffect(() => () => clearTimeout(outfitConfirmTimer.current), []);
   const [gender, setGender] = useState(
     props.genderDefault === "men" ? "men" : "women",
   );
@@ -182,10 +188,12 @@ const fontCss = (f, fallback, weight) => {
   const lists = useMemo(
     () => ({
       tops: [...(props.pathCropSlot && gender === "women" ? [{id:"path-crop",name:"Turquoise Crop Top",price:99,fit:"women",pathCrop:true,image:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}] : []), ...(tops || []).filter((x) => x && srcOf(x.image) && fitOk(x))],
-      bottoms: (bottoms || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
+      bottoms: (bottoms || [])
+        .filter((x) => x && srcOf(x.image) && fitOk(x))
+        .sort((a, b) => Number(b.defaultFor === gender) - Number(a.defaultFor === gender)),
       shoes: (shoes || []).filter((x) => x && srcOf(x.image) && fitOk(x)),
     }),
-    [tops, bottoms, shoes, gender, showGender],
+    [tops, bottoms, shoes, gender, showGender, props.pathCropSlot],
   );
   const flavs = (
     flavours && flavours.length ? flavours : DEFAULT_FLAVOURS
@@ -281,8 +289,6 @@ const fontCss = (f, fallback, weight) => {
     if (isStatic) return;
     const el = wrapRef.current;
     if (!el) return;
-    let raf = 0;
-    let disposed = false;
     let visible = true;
     const reduce = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)",
@@ -292,6 +298,7 @@ const fontCss = (f, fallback, weight) => {
       const s = S[r];
       s.spring = null;
       s.tw = { from: s.off, to, t0: performance.now() + delay, dur, back };
+      scheduler.wake();
     };
     const nearest = (r) => Math.round(S[r].off); // keep every look one fit: women's pieces with women's, men's with men's
     const fitOf = (r, i) => {
@@ -398,21 +405,22 @@ const fontCss = (f, fallback, weight) => {
       setSpinning(true);
       setSettled({ tops: false, bottoms: false, shoes: false });
     };
-    let last = performance.now();
     let prevSel = { tops: -1, bottoms: -1, shoes: -1 };
     let prevSettled = { tops: false, bottoms: false, shoes: false };
-    const frame = (now) => {
-      raf = 0;
-      if (disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1e3);
-      last = now;
+    const rowMoving = s => s.drag || !!s.tw || s.spring !== null;
+    const pending = () => ROWS.some(r => listsRef.current[r].length && rowMoving(S[r]));
+    const autoShuffleAt = () => {
+      const interval = (propsRef.current.autoShuffle ?? 0) * 1000;
+      return interval > 0 && Number.isFinite(interval) && !reduce &&
+        ROWS.some(r => listsRef.current[r].length) ? lastInteract.current + interval : null;
+    };
+    const frame = (now, dt) => {
       const p = propsRef.current;
       const L = listsRef.current;
       const rect = el.getBoundingClientRect();
       const W = rect.width;
       const H = rect.height;
       const cx = W / 2;
-      let anyMoving = false;
       const nextSel = { ...prevSel };
       const nextSettled = { ...prevSettled };
       for (const r of ROWS) {
@@ -445,11 +453,9 @@ const fontCss = (f, fallback, weight) => {
         }
         const v = s.drag ? s.vel : (s.off - prevOff) / Math.max(dt, 0.001);
         if (!s.drag && !s.tw && s.spring === null) s.vel = 0;
-        const moving = s.drag || !!s.tw || s.spring !== null;
-        anyMoving = anyMoving || moving;
         const cur = ((Math.round(s.off) % n) + n) % n;
         nextSel[r] = cur;
-        nextSettled[r] = !moving;
+        nextSettled[r] = !rowMoving(s);
         const g = rowGeometry(r, W, H, p);
         const refs = itemRefs.current[r];
         for (let i = 0; i < n; i++) {
@@ -467,16 +473,21 @@ const fontCss = (f, fallback, weight) => {
           node.style.height = g.h + "px";
           node.style.transform = `translate3d(${(cx + pose.x - g.w / 2).toFixed(2)}px, ${(g.cy - g.h / 2).toFixed(2)}px, 0) perspective(900px) rotateY(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
           node.style.opacity = pose.op.toFixed(3);
-          const b = Math.round(pose.blur * 2) / 2;
-          const f = b > 0.25 ? `blur(${b}px)` : "none";
-          if (node.style.filter !== f) node.style.filter = f;
+          if (node.classList.contains("outfit-path-slot")) {
+            // Share the carousel pose so the incoming canvas matches its slot
+            // even when the user has already selected a different garment.
+            node.dataset.cropScale = String(pose.scale);
+            node.dataset.cropYaw = String(pose.rot);
+            node.dataset.cropX = String(cx + pose.x);
+            node.dataset.cropY = String(g.cy);
+          }
           node.style.zIndex = String(
             r === "tops" ? pose.z + 200 : r === "shoes" ? pose.z + 100 : pose.z,
           );
         }
         const tag = tagRefs.current[r];
         if (tag) {
-          const narrow = W < 640;
+          const narrow = W < 810;
           const tw = tag.offsetWidth || 160;
           const tx = Math.min(
             narrow ? cx + g.w * 0.38 + 4 : cx + g.w * 0.52 + 14,
@@ -505,6 +516,9 @@ const fontCss = (f, fallback, weight) => {
           fixOthers(r);
         }
       }
+      for (const r of ROWS) {
+        if (L[r].length && rowMoving(S[r])) nextSettled[r] = false;
+      }
       let changed = false;
       for (const r of ROWS)
         if (nextSel[r] !== prevSel[r] || nextSettled[r] !== prevSettled[r])
@@ -516,21 +530,17 @@ const fontCss = (f, fallback, weight) => {
         setSel(nextSel);
         setSettled(nextSettled);
         if (allSettled) setSpinning(false);
-      } // idle auto shuffle
-      const auto = p.autoShuffle ?? 0;
-      if (
-        auto > 0 &&
-        !anyMoving &&
-        visible &&
-        !document.hidden &&
-        !reduce &&
-        now - lastInteract.current > auto * 1e3
-      ) {
-        lastInteract.current = now;
-        api.current.shuffle(false);
       }
-      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
-    }; // drag
+      const due = autoShuffleAt();
+      if (due !== null && now >= due && !pending()) api.current.shuffle(false);
+      // Fitting or shuffling can create a tween after the row's pose was painted.
+      return pending();
+    };
+    const scheduler = createOutfitScheduler({ draw: frame, autoShuffleAt });
+    const refreshVisibility = () => scheduler.setActive(visible && !document.hidden);
+    refreshVisibility();
+    api.current.kick = scheduler.wake;
+
     const onDown = (e) => {
       const target = e.target.closest("[data-row]");
       if (!target) return;
@@ -548,7 +558,7 @@ const fontCss = (f, fallback, weight) => {
       s.downTarget = e.target;
       lastInteract.current = performance.now();
       setSettled((x) => ({ ...x, [r]: false }));
-      if (!raf) raf = requestAnimationFrame(frame);
+      scheduler.wake();
     };
     const onMove = (e) => {
       for (const r of ROWS) {
@@ -569,6 +579,7 @@ const fontCss = (f, fallback, weight) => {
         const dOff = -dx / g.step;
         s.off += dOff;
         s.vel = s.vel * 0.6 + (dOff / dtt) * 0.4;
+        scheduler.wake();
         if (s.moved > 6) e.preventDefault();
       }
     };
@@ -594,6 +605,7 @@ const fontCss = (f, fallback, weight) => {
         }
         const proj = s.off + clamp(s.vel, -30, 30) * 0.22;
         s.spring = Math.round(proj);
+        scheduler.wake();
       }
     };
     el.addEventListener("pointerdown", onDown);
@@ -602,43 +614,39 @@ const fontCss = (f, fallback, weight) => {
     window.addEventListener("pointercancel", onUp);
     const io = new IntersectionObserver((ents) => {
       visible = ents[0]?.isIntersecting ?? true;
-      if (visible && !raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
-      }
+      refreshVisibility();
     });
     io.observe(el);
-    const onVis = () => {
-      if (!document.hidden && visible && !raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(frame);
-      }
-    };
-    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("visibilitychange", refreshVisibility);
     lastInteract.current =
       performance.now() + Math.max(0, propsRef.current.introDelay ?? 0) * 1e3;
     if (propsRef.current.intro !== false && !reduce) api.current.shuffle(true);
-    raf = requestAnimationFrame(frame);
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-    api.current.kick = kick;
+    scheduler.wake();
     return () => {
-      disposed = true;
-      cancelAnimationFrame(raf);
+      scheduler.dispose();
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       io.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("visibilitychange", refreshVisibility);
     };
   }, [isStatic]);
+  // Tag width can change after font loading or a new price commits.
+  useEffect(() => {
+    if (isStatic || !showTags) return;
+    const tags = new ResizeObserver(() => api.current.kick?.());
+    for (const tag of Object.values(tagRefs.current)) if (tag) tags.observe(tag);
+    return () => tags.disconnect();
+  }, [isStatic, showTags]);
+  useEffect(() => {
+    api.current.kick?.();
+  }, [lists, size, showBar, showTags, props.topInset, props.topSpace, props.topSpaceMobile,
+    props.lookScale, props.spacing, props.curve, props.footerMode, props.autoShuffle]);
   const addLook = (e) => {
     if ((props.ctaAction || "bag") !== "bag" || isStatic) return;
     e.preventDefault();
-    addToBag(
-      ROWS.flatMap((r) => {
+    const selectedItems = ROWS.flatMap((r) => {
         const item = lists[r][sel[r]];
         return item
           ? [
@@ -650,10 +658,26 @@ const fontCss = (f, fallback, weight) => {
               },
             ]
           : [];
-      }),
+      });
+    const beforeCount = readBag().reduce((sum, item) => sum + item.qty, 0);
+    addToBag(
+      selectedItems,
       true,
       e.currentTarget,
     );
+    clearTimeout(outfitConfirmTimer.current);
+    const afterCount = readBag().reduce((sum, item) => sum + item.qty, 0);
+    if (!selectedItems.length || afterCount - beforeCount !== selectedItems.length) {
+      setOutfitAdded(false);
+      setOutfitNotice("Your outfit could not be saved. Please try again.");
+      return;
+    }
+    outfitAddCount.current += 1;
+    setOutfitAdded(true);
+    setOutfitNotice(outfitAddCount.current === 1
+      ? "Outfit added to your bag."
+      : `Outfit added to your bag. ${outfitAddCount.current} outfits added.`);
+    outfitConfirmTimer.current = setTimeout(() => setOutfitAdded(false), 1800);
   }; // switching Women / Men spins every row in again with the new pieces
   const firstGender = useRef(gender);
   useEffect(() => {
@@ -691,7 +715,7 @@ const fontCss = (f, fallback, weight) => {
     "Satoshi, sans-serif",
     props.flavourWeight ?? 600,
   );
-  const narrow = size.w < 640;
+  const narrow = size.w < 810;
   const allSettled = ROWS.every((r) => settled[r] || !lists[r].length);
   const base = {
     position: "relative",
@@ -718,7 +742,6 @@ const fontCss = (f, fallback, weight) => {
       height: g.h,
       transform: `translate3d(${size.w / 2 + pose.x - g.w / 2}px, ${g.cy - g.h / 2}px, 0) perspective(900px) rotateY(${pose.rot}deg) scale(${pose.scale})`,
       opacity: pose.op,
-      filter: pose.blur > 0.25 ? `blur(${pose.blur}px)` : "none",
       zIndex:
         r === "tops" ? pose.z + 200 : r === "shoes" ? pose.z + 100 : pose.z,
     };
@@ -732,6 +755,7 @@ const fontCss = (f, fallback, weight) => {
     children: [
       _jsx("span", {ref:moneyCursorRef,className:"outfit-money-cursor sava-tag","aria-hidden":true}),
       /*#__PURE__*/ _jsx("div", {
+        className: "outfit-stage-glow",
         "aria-hidden": true,
         style: {
           position: "absolute",
@@ -813,19 +837,17 @@ const fontCss = (f, fallback, weight) => {
                   left: 0,
                   top: 0,
                   transformOrigin: "50% 50%",
-                  willChange: "transform, opacity, filter",
+                  willChange: "transform, opacity",
                   pointerEvents: "auto",
                   cursor: "grab",
                   visibility: "hidden",
                   ...(isStatic ? staticPose(r, i) : {}),
                 },
                 children: it.pathCrop ? null : /*#__PURE__*/ _jsx("img", {
-                  src: srcOf(it.image),
-                  srcSet:
-                    typeof it.image === "object" && it.image
-                      ? it.image.srcSet
-                      : undefined,
-                  sizes: "40vw",
+                  // These slots rotate through hidden positions. Keep the much
+                  // smaller derivatives available for every shuffle, and size
+                  // requests to the measured slot rather than a broad 40vw.
+                  ...responsiveImage(it.image, `${Math.ceil(rowGeometry(r, size.w, size.h, props).w)}px`),
                   alt: it.name || "",
                   draggable: false,
                   decoding: "async",
@@ -1143,7 +1165,24 @@ const fontCss = (f, fallback, weight) => {
                     }),
                   ],
                 }),
-                _jsx("button", { type: "button", className: "outfit-add sava-tag", onClick: addLook, "aria-label": ctaLabel, children: ctaLabel }),
+                _jsx("button", {
+                  type: "button",
+                  className: `outfit-add sava-tag${outfitAdded ? " is-added" : ""}`,
+                  onClick: addLook,
+                  "aria-label": ctaLabel,
+                  children: _jsxs("span", {
+                    className: "outfit-add-labels",
+                    "aria-hidden": true,
+                    children: [
+                      _jsx("span", { className: "outfit-add-idle", children: ctaLabel }),
+                      _jsxs("span", { className: "outfit-add-confirmation", children: [
+                        _jsx(Check, { size: 16, strokeWidth: 2, "aria-hidden": true }),
+                        "Added",
+                      ] }),
+                    ],
+                  }),
+                }),
+                _jsx("span", { className: "outfit-add-status", role: "status", "aria-live": "polite", "aria-atomic": true, children: outfitNotice }),
               ],
             }),
           ],

@@ -40,9 +40,9 @@ export default function EditorialThread(){
   const main=ref.current.parentElement;
   let frame;
   const measure=()=>{
-   const shirt=main.querySelector(".statement-shirt-anchor"), categories=main.querySelector("#categories");
-   if(!shirt||!categories)return;
-   const root=main.getBoundingClientRect(), start=shirt.getBoundingClientRect(), end=categories.getBoundingClientRect();
+   const shirt=main.querySelector(".statement-shirt-anchor"), endSection=main.querySelector("#categories")||main.querySelector("#seasonal");
+   if(!shirt||!endSection)return;
+   const root=main.getBoundingClientRect(), start=shirt.getBoundingClientRect(), end=endSection.getBoundingClientRect();
    const w=root.width, top=start.bottom-root.top-5, h=end.bottom-root.top-top+42;
    if(w<=0||h<=0)return;
    const x=start.left-root.left+start.width*.5, edge=Math.max(12,w*.025), right=w-edge;
@@ -64,7 +64,10 @@ export default function EditorialThread(){
    if(caption)captionRange.selectNodeContents(caption.firstChild);
    const captionBox=caption?captionRange.getClientRects()[0]:null;
    const discount=captionBox?{x:captionBox.right-root.left+10,y:captionBox.top-root.top-top+captionBox.height/2}:null;
-   const first=textAnchor('.statement-caption',start.width/2),second={x:slotBox.left+slotBox.width/2-root.left,y:slotBox.top+slotBox.height/2-root.top-top};
+   // Checkpoint belongs to the centered carousel position, not the moving
+   // side item's transformed bounds. Selection must not rewrite the route.
+   const carousel=slot.closest('#outfits').getBoundingClientRect();
+   const first=textAnchor('.statement-caption',start.width/2),second={x:carousel.left+carousel.width/2-root.left,y:carousel.top+(Number(slot.dataset.cropY)||slotBox.top+slotBox.height/2-carousel.top)-root.top-top};
    const points=first&&second?anchorThreadStart(savedPoints,first,second):savedPoints;
    // Only the first two anchored bends are active. Sampling the dormant tail
    // can choose a later crossing at the same Y after section heights change.
@@ -79,7 +82,7 @@ export default function EditorialThread(){
     if(index===0&&second)return second;
     if(index===3&&first)return first;
     const section=main.querySelector(selector);
-    const aboveSection=section.getBoundingClientRect().top-root.top-top-18;
+    const aboveSection=section?section.getBoundingClientRect().top-root.top-top-18:(second?.y??h);
     const previous=index===0?h*.16:h*.74;
     const target=Math.max(12,Math.min(h-12,checkpointTargets?.[index]!=null?checkpointTargets[index]*h:(index===0||index===2)?(aboveSection+previous)/2:aboveSection));
     const segment=segments.find(points=>points[3][1]>=target)||segments.at(-1);
@@ -174,12 +177,16 @@ export default function EditorialThread(){
     }else{
      if(canvas.parentElement!==anchor)anchor.appendChild(canvas);
      [width,height]=sizeModel(box);
-     const targetScale=slot?slot.offsetWidth/(box.width*modelScale):1;
+     const slotScale=Number(slot?.dataset.cropScale)||1;
+     const targetScale=slot?slot.offsetWidth*slotScale/(box.width*modelScale):1;
      const scale=1+(targetScale-1)*ease;
-     const liveSlot=slot?.getBoundingClientRect();
-     const finalX=liveSlot?x+(liveSlot.left+liveSlot.width/2-root.left-x)*ease:x;
-     const finalY=liveSlot?y+(liveSlot.top+liveSlot.height/2-root.top-geometry.top-y)*ease:y;
-     canvas.style.transform=`translate3d(${finalX-originX}px,${finalY+centerOffset*enter}px,0) rotate(${(7+bend*.9)*(1-ease)}deg) scale(${scale})`;
+     const liveSlot=slot?.getBoundingClientRect(),carousel=slot?.closest('#outfits').getBoundingClientRect();
+     const slotX=carousel&&slot.dataset.cropX?carousel.left+Number(slot.dataset.cropX):liveSlot?.left+liveSlot?.width/2;
+     const slotY=carousel&&slot.dataset.cropY?carousel.top+Number(slot.dataset.cropY):liveSlot?.top+liveSlot?.height/2;
+     const finalX=liveSlot?x+(slotX-root.left-x)*ease:x;
+     const finalY=liveSlot?y+(slotY-root.top-geometry.top-y)*ease:y;
+     const yaw=(Number(slot?.dataset.cropYaw)||0)*ease;
+     canvas.style.transform=`translate3d(${finalX-originX}px,${finalY+centerOffset*enter}px,0) rotate(${(7+bend*.9)*(1-ease)}deg) perspective(900px) rotateY(${yaw}deg) scale(${scale})`;
     }
     canvas.style.opacity='1';canvas.style.pointerEvents=docked?'none':'auto';
     {

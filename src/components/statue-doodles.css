@@ -1,0 +1,50 @@
+.statue-doodles {
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  overflow:visible;
+}
+.statue-doodles path {
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  opacity:0;
+}
+.statue-doodle-heart { stroke:#8b5143; stroke-width:2.5px; }
+.statue-doodle-heart-small { stroke:#b49b31; }
+.statue-doodle-wiggle { stroke:#388fbd; stroke-width:3px; }
+.statue-doodles.is-drawn path { animation:statue-doodle-draw .55s ease-out both; }
+.statue-doodles.is-drawn .statue-doodle-wiggle { animation-duration:.5s; animation-delay:.18s; }
+.statue-doodles.is-drawn .statue-doodle-heart-small { animation-duration:.5s; animation-delay:.3s; }
+.statue-doodles.is-static path { animation:none; stroke-dashoffset:0; opacity:1; }
+@keyframes statue-doodle-draw {
+  from { stroke-dashoffset:1; opacity:1; }
+  to { stroke-dashoffset:0; opacity:1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .statue-doodles.is-drawn path { animation:none; stroke-dashoffset:0; opacity:1; }
+}
+
+/* Alpha-aware contact and cast shadows add depth without changing the pose. */
+.next-section-reveal > .holiday-edit-image,
+.categories-mirror-clip > .categories-mirror-image {
+  filter:contrast(1.035) saturate(1.035)
+    drop-shadow(2px 4px 2px rgba(23,20,15,.12))
+    drop-shadow(10px 16px 14px rgba(23,20,15,.15));
+}
+@media(max-width:809px) {
+  .statue-doodles-christmas .statue-doodle-primary {
+    transform:translate(410px,180px) rotate(-15deg);
+  }
+  .statue-doodles-christmas .statue-doodle-wiggle-position {
+    transform:translate(265px,155px);
+  }
+  .next-section-reveal > .holiday-edit-image,
+  .categories-mirror-clip > .categories-mirror-image {
+    filter:contrast(1.035) saturate(1.035)
+      drop-shadow(1px 3px 2px rgba(23,20,15,.12))
+      drop-shadow(6px 10px 9px rgba(23,20,15,.14));
+  }
+}

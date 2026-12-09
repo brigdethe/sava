@@ -1,0 +1,49 @@
+.menu-loop {
+  position: absolute;
+  inset: 0;
+  width: 70%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.menu-loop-stroke {
+  fill: none;
+  stroke: url(#sava-menu-loop-blue);
+  stroke-width: 34px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Draw in SVG coordinates so viewport stretching never changes reveal speed. */
+.menu-loop-reveal {
+  fill: none;
+  stroke: white;
+  stroke-width: 120;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.capsule-navigation.is-open .menu-loop-reveal {
+  animation: menu-loop-draw 1s linear both;
+}
+
+@keyframes menu-loop-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 809px) {
+  .menu-loop { width: 100%; }
+  .menu-loop-stroke { stroke-width: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capsule-navigation.is-open .menu-loop-reveal {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

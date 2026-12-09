@@ -1,3 +1,4 @@
+import { imageAsset } from "../lib/imageAssets.js";
 import { ShoppingBag } from "lucide-react";
 // Adapted from SevenDesign's Scoop Bag component. See docs/asset-credits.md.
 import {
@@ -30,6 +31,7 @@ function normalizeItem(item, quantity) {
     size,
     price: Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0,
     image: srcOf(item.image),
+    imageFilter: typeof item.imageFilter === "string" ? item.imageFilter : "none",
     qty,
   };
 }
@@ -426,7 +428,7 @@ export function BagButton(props) {
                         children:
                           it.image &&
                           _jsx("img", {
-                            src: it.image,
+                            src: imageAsset(it.image, 480),
                             alt: it.name,
                             style: {
                               width: "82%",

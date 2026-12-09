@@ -42,6 +42,7 @@ export const outfitHeroProps = {
     {
       fit: "any",
       id: "vhQxDwZJk",
+      defaultFor: "women",
       image: "/assets/fw4KEaql1EZ4FkmgGhNrIwuWUeU.png",
       name: "Fluid wide trousers",
       price: 210,

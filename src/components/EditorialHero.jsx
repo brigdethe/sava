@@ -1,3 +1,4 @@
+import { responsiveImage } from "../lib/imageAssets.js";
 import { useEffect, useRef, useState } from "react";
 
 const slides = [
@@ -47,7 +48,7 @@ export default function EditorialHero({ ready = true }) {
     onPointerCancel={() => { pointer.current = null; }}
     onKeyDown={event => { if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); select(active + (event.key === "ArrowRight" ? 1 : -1)); } }}>
     <div className="editorial-images" aria-hidden="true">{slides.map((slide, index) =>
-      <img key={slide.image} className={`editorial-image${index === active ? " is-active" : ""}`} src={slide.imageUrl || `/assets/ecom/${slide.image}.png`} alt="" fetchpriority={index === 0 ? "high" : "auto"} draggable="false" style={{ objectPosition: slide.position, filter: `brightness(${slide.brightness})` }} />
+      <img key={slide.image} data-startup-image="" className={`editorial-image${index === active ? " is-active" : ""}`} {...responsiveImage(slide.imageUrl || `/assets/ecom/${slide.image}.png`, "100vw")} alt="" fetchpriority={index === 0 ? "high" : "auto"} draggable="false" style={{ objectPosition: slide.position, filter: `brightness(${slide.brightness})` }} />
     )}</div>
     <div className="editorial-content">
       <div key={`${active}-${ready}`} className="editorial-copy" role="group" aria-roledescription="slide" aria-label={`${active + 1} of ${slides.length}`}>
@@ -63,7 +64,7 @@ export default function EditorialHero({ ready = true }) {
       </div>
     </div>
     <a key={active} className="editorial-product" href="#outfits">
-      <img src={`/assets/ecom/${current.thumbnail}.png`} alt="" />
+      <img data-startup-image="" {...responsiveImage(`/assets/ecom/${current.thumbnail}.png`, "90px")} alt="" />
       <span><strong>{current.category}</strong><span>Shop now <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10" /></svg></span></span>
     </a>
   </section>;

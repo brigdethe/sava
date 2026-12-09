@@ -206,3 +206,13 @@ Record credits in docs/asset-credits.md rather than adding non-image files to th
 - Carousel price tags use deep orange (#f65b16) and black (#111) text on mobile. Mouse users see a fluid trailing orange price tag beside the default cursor, with no white fallback tags.
 
 - Reuse the checkpoint 50% off tag component (`sava-tag`) for every tag: rounded 5px/12px corners, inline 4px black dot, 9px 13px padding, Satoshi Bold 13px, tight tracking. Do not substitute clipped ticket silhouettes or separate tag designs. Colors may change; audience tags remain unrotated.
+
+- Keep side garments sharp in the outfit carousel. Use perspective, scale and opacity for depth, without blur. The scroll crop must match its live slot scale and angle when docking; carousel selection must not move the story checkpoint.
+
+## Categories after the holiday edit
+
+- On desktop (810px and above), use a 45/55 split with the animated DR statue on the left and all three category cards stacked in equal 300–340px rows on the right. Size the DR image from the combined card-stack height, including gaps, so its visible silhouette fits that height. The DR statue reuses the Christmas slide-and-tilt entrance mirrored from the left, without parallax. Reserve clearance beneath the heading.
+- On phones, stack the three cards in equal 300px rows. Keep text and Shop Now buttons clear of the model imagery; maintain readable crops and matching padding.
+- Keep the large lowercase, two-line “shop by categories” heading and the existing Christmas image boundary/spacing.
+- Card actions open the matching Men, Women and Unisex departments. The DR statue mounts only on desktop; phone layouts keep the three stacked cards without the statue. The category-pill experiment remains inactive; preserve its source and saved pose files for possible reuse.
+- Anchor the Christmas statue to the holiday section's actual bottom, independently of the following section's height. Preserve its saved responsive position and scroll entrance when adding content below it.

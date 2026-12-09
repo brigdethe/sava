@@ -1,0 +1,81 @@
+.live-tune {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 2147483646;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 16rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(23 63 92 / 25%);
+  background: rgb(255 255 255 / 88%);
+  color: #173f5c;
+  font:
+    400 0.75rem / 1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.live-tune { max-height:calc(100svh - 24px); overflow:auto; pointer-events:auto; }
+.live-tune__drag { flex:1; padding:4px 0; border:0; background:transparent; color:inherit; text-align:left; font:inherit; cursor:grab; touch-action:none; user-select:none; }
+.live-tune.is-dragging .live-tune__drag { cursor:grabbing; }
+
+.live-tune__row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.live-tune__row label,
+.live-tune select {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-tune input[type="range"] {
+  flex: 1;
+  min-width: 6rem;
+  margin: 0;
+  accent-color: #173f5c;
+  cursor: pointer;
+}
+
+.live-tune input[type="color"] {
+  width: 2rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.live-tune__step {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.live-tune select,
+.live-tune__step:focus-visible,
+.live-tune input:focus-visible {
+  outline: 2px solid #2878d2;
+  outline-offset: 2px;
+}
+
+/* Adapt this breakpoint/clearance to the project's own mobile menu. */
+@media (max-width:809px) {
+  .live-tune { bottom:calc(80px + env(safe-area-inset-bottom, 0px)); min-width:0; width:calc(100vw - 32px); max-width:350px; border-radius:12px; background:#fff; color:#111; font:500 11px/1.2 Satoshi,sans-serif; text-transform:none; letter-spacing:0; }
+  .live-tune__row>span:first-child { min-width:88px; }
+  .live-tune output { font-variant-numeric:tabular-nums; }
+}

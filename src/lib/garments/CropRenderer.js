@@ -7,6 +7,7 @@ import {makeCropTop} from './crop.js';
 import {SpringSystem} from './springs.js';
 import {compactGeometry} from './compactGeometry.js';
 import {packBoneIndices,instanceGeometry,updateRigWorld} from './cropResources.js';
+import {createGarmentColorUpdater} from './cropMaterialColor.js';
 
 // Local clone of shirt move/master, 487c85e. No viewer globals or second scroll path.
 let modelPromise;
@@ -31,7 +32,7 @@ const clamp=(x,m)=>m*Math.tanh(x/m);
 // Warm the same cached geometry used by the viewer, without creating a WebGL
 // context or starting physics while the opening animation is on screen.
 export function preloadCrop(){return source('crop');}
-export async function createCropRenderer(variant='crop'){
+export async function createCropRenderer(variant='crop',{color}={}){
  const crop=await source(variant),measure=crop.measure;
  const canvas=document.createElement('canvas'),renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.92;
@@ -39,12 +40,14 @@ export async function createCropRenderer(variant='crop'){
  const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-.8,2.2,1.6);scene.add(key);const rim=new THREE.DirectionalLight(0xffffff,.6);rim.position.set(1.5,.8,-1.8);scene.add(rim);
  const pivot=new THREE.Group();pivot.rotation.order='ZXY';scene.add(pivot);
  const rig=buildRig(measure,{sleeveBones:5,hemChains:8,hemBones:3});pivot.add(rig.root);pivot.updateMatrixWorld(true);
- const resources=[],textures=new Map();
+ const resources=[],textures=new Map(),colorParts=[];
  const texture=src=>{if(!src)return null;if(!textures.has(src)){const copy=src.clone();copy.needsUpdate=true;textures.set(src,copy);}return textures.get(src);};
  for(const [name,{geo:prepared,mat:src}] of Object.entries(crop.geoms)){
   const geo=instanceGeometry(prepared);
-  const mat=new THREE.MeshPhysicalMaterial({normalMap:texture(src.normalMap),map:name==='buttons'?texture(src.map):null,color:name==='buttons'?src.color:variant==='crop'?(name==='body'?0x21d4ce:0xfff9ee):0xe8e7e3,roughness:Math.max(.75,src.roughness),metalness:0,sheen:name==='buttons'?0:variant==='crop'?.25:.6,sheenColor:0xffffff,sheenRoughness:.75,side:THREE.DoubleSide,vertexColors:!!geo.attributes.color});
+  const defaultColor=variant==='crop'?(name==='body'?0x21d4ce:0xfff9ee):0xe8e7e3;
+  const mat=new THREE.MeshPhysicalMaterial({normalMap:texture(src.normalMap),map:name==='buttons'?texture(src.map):null,color:name==='buttons'?src.color:(color??(variant==='crop'?(name==='body'?0x21d4ce:0xfff9ee):0xe8e7e3)),roughness:Math.max(.75,src.roughness),metalness:0,sheen:name==='buttons'?0:variant==='crop'?.25:.6,sheenColor:0xffffff,sheenRoughness:.75,side:THREE.DoubleSide,vertexColors:!!geo.attributes.color});
   if(mat.normalMap)mat.normalScale.set(.5,.5);
+  colorParts.push({name,material:mat,defaultColor});
   mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif (!gl_FrontFacing) gl_FragColor.rgb *= 0.55;');};
   const mesh=new THREE.SkinnedMesh(geo,mat);mesh.frustumCulled=false;pivot.add(mesh);mesh.bind(rig.skeleton);resources.push(geo,mat);
  }
@@ -54,7 +57,7 @@ export async function createCropRenderer(variant='crop'){
  const bands={belly:{x:0,v:0,last:0,vel:0},waist:{x:0,v:0,last:0,vel:0},collar:{x:0,v:0,last:0,vel:0}};
  let yaw=-.35,sway=0,swayVel=0,previousInput=-.35,inputVel=0,acc=0,lastTime=null,lastX=null,lastY=null,settleUntil=0,oldW=0,oldH=0,lift=0,liftVel=0;
  const band=(b,input,amount,freq,h)=>{const vel=(input-b.last)/h,drive=(vel-b.vel)/h;b.last=input;b.vel=vel;const w=2*Math.PI*freq;b.v+=(-w*w*b.x-2*.28*w*b.v-amount*drive)*h;b.x=clamp(b.x+b.v*h,.3);};
- return {canvas,
+ return {canvas,setColor:createGarmentColorUpdater(colorParts),
   render(width,height,time,x=0,y=0,rotation=-.35){
    const dt=lastTime===null?1/60:Math.max(1/240,Math.min(1/30,(time-lastTime)/1000));lastTime=time;
    const vx=lastX===null?0:(x-lastX)/dt,vy=lastY===null?0:(y-lastY)/dt;lastX=x;lastY=y;
