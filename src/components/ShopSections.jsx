@@ -1,14 +1,11 @@
-import SeasonalCrop from "./SeasonalCrop.jsx";
+import OutfitHero from "./OutfitHero.jsx";
 import { useEffect, useState } from "react";
 
 const imagePath = name => (name.startsWith("/") || name.startsWith("https://")) ? name : `/assets/ecom/shop/${name}.png`;
 export function SeasonalDrop() {
-  return <section id="seasonal" className="seasonal-section" aria-labelledby="seasonal-title">
+  return <section id="seasonal" className="seasonal-section seasonal-outfit-section" aria-labelledby="seasonal-title">
     <h2 id="seasonal-title" className="seasonal-section-title">Seasonal Drops</h2>
-    <div className="seasonal-layout seasonal-image-only">
-      <div className="seasonal-feature seasonal-polo"><SeasonalCrop variant="polo"/><div className="seasonal-feature-copy"><h2>Seasonal<br className="seasonal-title-break" /> Drop</h2><a className="shop-button" href="#shop">Shop Now</a></div></div>
-      <SeasonalCrop />
-    </div>
+    <div id="outfits" className="seasonal-outfits"><OutfitHero shoes={[]} backgroundColor="transparent" showFlavourName={false} autoShuffle={0} topInset={0} topSpace={24} topSpaceMobile={24} lookScale={1.15} footerMode={true} /></div>
   </section>;
 }
 const categories = [

@@ -30,7 +30,7 @@ function source(variant='crop'){
 const clamp=(x,m)=>m*Math.tanh(x/m);
 // Warm the same cached geometry used by the viewer, without creating a WebGL
 // context or starting physics while the opening animation is on screen.
-export function preloadCrop(){return Promise.all([source('crop'),source('polo')]);}
+export function preloadCrop(){return source('crop');}
 export async function createCropRenderer(variant='crop'){
  const crop=await source(variant),measure=crop.measure;
  const canvas=document.createElement('canvas'),renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});

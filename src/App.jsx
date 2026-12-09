@@ -116,13 +116,33 @@ function Navigation() {
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(() => { try { return sessionStorage.getItem("sava-intro-done") === "1"; } catch { return false; } });
+  const [introDone, setIntroDone] = useState(false);
+  const [assetsReady, setAssetsReady] = useState(false);
   useEffect(() => {
-    if (introDone) return;
-    import("./lib/garments/CropRenderer.js")
-      .then(({preloadCrop}) => preloadCrop())
-      .catch(error => console.warn("Crop top preload failed; the viewer will retry when visible.", error));
-  }, [introDone]);
+    let cancelled=false;
+    const loadImage=src=>new Promise(resolve=>{
+      const image=new Image();
+      const finish=()=>resolve();
+      image.onload=()=>image.decode().catch(()=>{}).then(finish);
+      image.onerror=finish;
+      image.src=src;
+    });
+    const pageImages=Array.from(document.images);
+    const decodedImages=pageImages.map(image=>{
+      image.loading="eager";
+      return image.decode().catch(()=>{});
+    });
+    const urls=new Set(pageImages.map(image=>image.currentSrc||image.src).filter(Boolean));
+    // Include CSS backgrounds and lazy images without forcing the page to scroll.
+    document.querySelectorAll('main *,footer *').forEach(element=>{
+      const background=getComputedStyle(element).backgroundImage;
+      for(const match of background.matchAll(/url\(["']?([^"')]+)["']?\)/g))urls.add(match[1]);
+    });
+    const crop=import("./lib/garments/CropRenderer.js").then(({preloadCrop})=>preloadCrop());
+    Promise.allSettled([document.fonts.ready,crop,...decodedImages,...Array.from(urls,loadImage)])
+      .then(()=>{if(!cancelled)setAssetsReady(true);});
+    return()=>{cancelled=true;};
+  }, []);
   const [route, setRoute] = useState(location.hash);
   useEffect(() => installNavigation(setRoute), []);
   const isShop = route.startsWith("#shop");
@@ -130,12 +150,12 @@ export default function App() {
   const isWishlist = route === "#wishlist";
   return (
     <>
-      {!introDone && <Preloader onComplete={() => { setIntroDone(true); try { sessionStorage.setItem("sava-intro-done", "1"); } catch {} }} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />}
+      {!introDone && <Preloader ready={assetsReady} onComplete={() => setIntroDone(true)} brand="Sava" images={outfitHeroProps.tops.slice(0, 6).map((item) => item.image)} />}
       <CapsuleMenu />
       {isWishlist ? <WishlistPage /> : isCart ? <CartPage /> : isShop ? <ShopPage key={route} /> : <main className="landing-main">
         <EditorialHero ready={introDone} />
-        <StatementMarquee />
         <BrandStatement />
+        <StatementMarquee />
         <SeasonalDrop />
         <AccessoriesBanner />
         <ShopCategories />

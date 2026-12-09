@@ -38,5 +38,5 @@ export default function SeasonalCrop({variant='crop'}){
    if(viewer){viewer.canvas.removeEventListener('pointerdown',wake);viewer.canvas.remove();viewer.dispose();}
   };
  },[variant]);
- return <div className="seasonal-crop" aria-label={`Interactive ${garment}`}><div ref={host} className="seasonal-crop-stage" tabIndex={0} role="img" aria-label={`3D ${garment}. Drag or use left and right arrow keys to turn.`} data-state={status}/><div className="seasonal-crop-caption"><span>{status==='loading'?`Loading ${garment}…`:status==='error'?`${garment} unavailable`:'Drag to turn'}</span><a href="/assets/models/shirt-move/license.txt" target="_blank" rel="noreferrer">Polo Shirt · muizgian · CC BY 4.0 · adapted</a></div></div>;
+ return <div className="seasonal-crop" aria-label={`Interactive ${garment}`}><div ref={host} className="seasonal-crop-stage" tabIndex={0} role="img" aria-label={`3D ${garment}. Drag or use left and right arrow keys to turn.`} data-state={status}/></div>;
 }

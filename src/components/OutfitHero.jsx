@@ -76,7 +76,8 @@ const fontCss = (f, fallback, weight) => {
     narrow ? (p.topSpaceMobile ?? 92) : (p.topSpace ?? 112),
   );
   const bottom = p.showBar === false ? H * 0.04 : narrow ? 132 : 112;
-  const U = Math.max(120, H - top - bottom) * clamp(p.lookScale ?? 1, 0.5, 1.3) * mobileScale;
+  const available = Math.max(120, H - top - bottom);
+  const U = Math.min(available, available * clamp(p.lookScale ?? 1, 0.5, 1.3) * mobileScale);
   const y0 = top + (H - top - bottom - U) / 2;
   const s = clamp(p.spacing ?? 1, 0.6, 1.8);
   if (row === "tops") {

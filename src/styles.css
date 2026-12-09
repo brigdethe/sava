@@ -1854,6 +1854,12 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 .statement-shirt-anchor { position:relative; }
 .shirt-cloth-mesh { position:absolute; left:-18px; top:-18px; pointer-events:none; z-index:5; will-change:transform; }
 .shirt-thread-model{position:absolute;left:0;top:0;display:block;z-index:5;cursor:grab;will-change:transform}
+.thread-checkpoint-bag{position:absolute;pointer-events:none}
+.thread-checkpoint-bag>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.thread-bag-back{z-index:4}
+.thread-bag-front{z-index:6;clip-path:inset(38% 0 0 0)}
+.seasonal-checkpoint-only{min-height:clamp(240px,26vw,420px)}
+.seasonal-checkpoint-only .seasonal-section-title{margin-bottom:0}
 /* Shared landing layers: backgrounds < travelling shirt < foreground cards. */
 .landing-main { isolation:isolate; }
 .landing-main .seasonal-layout,
@@ -2035,3 +2041,32 @@ body.product-detail-active .pd-purchase { transform:translateZ(0); }
 @keyframes sava-ribbon-scroll{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.statement-marquee[data-running="true"] .statement-marquee-track{animation-play-state:paused}}
 @media(max-width:809px){.seasonal-crop-stage{inset:13% 10% 23%}}
+
+/* Main collection headings share a larger editorial scale. */
+.landing-main .seasonal-section-title,
+.landing-main .categories-section > h2 { font-size:calc(var(--type-section) * 1.25); }
+.landing-main .accessories-copy h2 { font-size:clamp(50px,5.625vw,110px); }
+@media (max-width:809px) {
+ .landing-main .accessories-copy h2 { font-size:clamp(38px,10vw,65px); }
+}
+
+/* Outfit styling now lives in the seasonal collection. */
+.seasonal-outfits { position:relative; width:100%; height:78svh; min-height:560px; max-height:900px; overflow:hidden; background:transparent; }
+.seasonal-outfits .outfit-summary { top:auto!important; bottom:65px!important; }
+.seasonal-outfits .outfit-bottom-controls { bottom:16px!important; left:14px!important; right:14px!important; }
+.sava-footer { grid-template-columns:1fr; }
+@media(max-width:809px) {
+ .seasonal-outfits { height:70svh; min-height:450px; }
+ .sava-footer-info { grid-row:2; }
+}
+
+.seasonal-outfits { width:100vw; margin-inline:calc(50% - 50vw); }
+
+.seasonal-outfit-section { background:#ffd5c2; }
+
+.statement-marquee { padding-bottom:0; }
+.statement-marquee + .seasonal-outfit-section { margin-top:-1px; }
+
+.statement-marquee { background:linear-gradient(to bottom,transparent 50%,#ffd5c2 50%); }
+
+.statement-marquee-band.is-reversed { padding-block:clamp(14px,1.8vw,30px); }

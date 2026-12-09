@@ -1,17 +1,17 @@
-export const CHECKPOINT_SPIN_MS=1800;
 export const CHECKPOINT_SETTLE_MS=550;
 
-// Extra scroll distance is spent docked at each checkpoint, not travelling.
-export function checkpointScroll(raw,first,second,dwell){
- if(raw<=first)return raw;
- if(raw<=first+dwell)return first;
- if(raw<=second+dwell)return raw-dwell;
- if(raw<=second+2*dwell)return second;
- return raw-2*dwell;
+// Only the packing stop consumes extra scroll. The first checkpoint flows
+// directly into the next leg, with its spin completed during the approach.
+export function checkpointScroll(raw,second,dwell){
+ if(raw<=second)return raw;
+ if(raw<=second+dwell)return second;
+ return raw-dwell;
 }
 
-export function checkpointSpin(elapsed){
- const t=Math.max(0,Math.min(1,elapsed/CHECKPOINT_SPIN_MS));
- const eased=t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
- return eased*Math.PI*6;
+// Three turns while approaching the first stop, one on the second leg.
+// Ease rotation at each anchor without locking the garment's travel position.
+export function transitSpin(travel,first,second){
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+ if(travel<=first)return smooth(travel/Math.max(1,first))*Math.PI*6;
+ return Math.PI*6+smooth((travel-first)/Math.max(1,second-first))*Math.PI*2;
 }
